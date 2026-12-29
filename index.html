@@ -51,11 +51,6 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
 </style>
 </head>
 <body>
-<script>
-const p="https://"+"www.gstatic"+".com/firebasejs/9.23.0/firebase-";
-["app","auth","database"].forEach(s=>document.write('<scr'+'ipt src="'+p+s+'-compat.js"></scr'+'ipt>'));
-</script>
-
 <header>
 <div class="brand"><img src="/launchericon-192x192.png" alt="Logo" onerror="this.style.display='none'"><div><h1>Managed Testing Team</h1><span>REAL TESTERS</span></div></div>
 <div class="header-right">
@@ -64,44 +59,29 @@ const p="https://"+"www.gstatic"+".com/firebasejs/9.23.0/firebase-";
 </div>
 </header>
 <div class="container">
-
 <div id="viewAuth" class="view active">
   <div class="card" style="max-width:420px;margin:20px auto;text-align:center">
     <img src="/launchericon-192x192.png" style="width:70px;height:70px;border-radius:16px;margin-bottom:12px;border:2px solid var(--pri)" onerror="this.style.display='none'">
     <h2 style="color:var(--pri);font-size:22px;margin-bottom:8px">Managed Testing Team</h2>
-    <p style="color:var(--mut);font-size:13.5px;margin-bottom:20px;line-height:1.5">
-      <strong style="color:var(--suc);letter-spacing:1px">REAL TESTERS</strong> &bull; Professional QA App &amp; Web Testing.<br>One-tap verification with Google.
-    </p>
+    <p style="color:var(--mut);font-size:13.5px;margin-bottom:20px;line-height:1.5"><strong style="color:var(--suc);letter-spacing:1px">REAL TESTERS</strong> &bull; Professional QA App &amp; Web Testing.<br>One-tap verification with Google.</p>
     <button class="btn btn-google" style="padding:15px;font-size:15px" onclick="signInWithGoogle()">Continue with Google</button>
     <p style="font-size:11.5px;color:var(--mut);margin-top:16px">By signing in, you agree to our <a href="javascript:void(0)" onclick="document.getElementById('privacyModal').style.display='block'" style="color:var(--pri);text-decoration:underline">Privacy Policy &amp; QA Service Terms</a>.</p>
   </div>
 
-  <!-- Download Official App Card -->
   <div class="card" style="max-width:420px;margin:0 auto;border-color:var(--suc);background:linear-gradient(145deg,#131b2e,#0d2b22)">
-    <div class="card-title">
-      <span>Download Official App</span>
-      <span class="status-pill">Closed Testing</span>
-    </div>
-    <p style="font-size:12px;color:#e2e8f0;margin-bottom:10px;line-height:1.5">
-      Follow these 2 simple steps to download our official app from Google Play Store:
-    </p>
+    <div class="card-title"><span>Download Official App</span><span class="status-pill">Closed Testing</span></div>
+    <p style="font-size:12px;color:#e2e8f0;margin-bottom:10px;line-height:1.5">Follow these 2 simple steps to download our official app from Google Play Store:</p>
     <div style="background:var(--inp);padding:10px;border-radius:10px;margin-bottom:8px;border:1px solid var(--brd)">
       <strong style="font-size:12px;color:var(--pri)">Step 1: Join Google Group</strong>
       <p style="font-size:11.5px;color:var(--mut);margin:4px 0 8px">Group Email: <code style="color:#93c5fd">managedtesting-tester@googlegroups.com</code></p>
-      <button type="button" class="btn btn-primary btn-sm" style="width:100%" onclick="window.open('https://groups.'+'https://google.com')">
-        1. Open &amp; Join Google Group
-      </button>
+      <button type="button" class="btn btn-primary btn-sm" style="width:100%" onclick="openSafeLink('group')">1. Open &amp; Join Google Group</button>
     </div>
     <div style="background:var(--inp);padding:10px;border-radius:10px;border:1px solid var(--brd)">
       <strong style="font-size:12px;color:var(--suc)">Step 2: Install App from Play Store</strong>
       <p style="font-size:11.5px;color:var(--mut);margin:4px 0 8px">After joining the group, opt-in and download the app below:</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button type="button" class="btn btn-outline btn-sm" style="flex:1" onclick="window.open('https://play.'+'https://google.com')">
-          Opt-In on Web
-        </button>
-        <button type="button" class="btn btn-success btn-sm" style="flex:1" onclick="window.open('https://play.'+'https://google.com')">
-          Download App
-        </button>
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1" onclick="openSafeLink('optin')">Opt-In on Web</button>
+        <button type="button" class="btn btn-success btn-sm" style="flex:1" onclick="openSafeLink('play')">Download App</button>
       </div>
     </div>
   </div>
@@ -131,7 +111,7 @@ const p="https://"+"www.gstatic"+".com/firebasejs/9.23.0/firebase-";
       <code id="displayGroupEmail" style="font-size:12px;color:#93c5fd">managedtesting-tester@googlegroups.com</code>
       <div style="display:flex;gap:6px">
         <button class="btn btn-outline btn-sm" onclick="copyGroupEmail()">Copy Email</button>
-        <a id="displayGroupUrl" href="https://google.com" target="_blank" class="btn btn-primary btn-sm">Open Group</a>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openSafeLink('group')">Open Group</button>
       </div>
     </div>
   </div>
@@ -253,6 +233,7 @@ const p="https://"+"www.gstatic"+".com/firebasejs/9.23.0/firebase-";
     <div id="staffTasksList"></div>
   </div>
 </div>
+
 <!-- MANAGER ADMIN DASHBOARD VIEW -->
 <div id="viewAdminDash" class="view">
   <div class="card" style="border-color:var(--war)">
@@ -275,11 +256,11 @@ const p="https://"+"www.gstatic"+".com/firebasejs/9.23.0/firebase-";
     </div>
     <div class="form-group">
       <label class="form-label">Tester Google Group URL</label>
-      <input type="url" id="cfgGroupUrl" value="https://google.com">
+      <input type="url" id="cfgGroupUrl">
     </div>
     <div class="form-group">
       <label class="form-label">Play Store App URL</label>
-      <input type="url" id="cfgPlayUrl" value="https://google.com">
+      <input type="url" id="cfgPlayUrl">
     </div>
     <button class="btn btn-success btn-sm" onclick="savePortalLinks()">Save Portal Links</button>
   </div>
@@ -331,37 +312,14 @@ const p="https://"+"www.gstatic"+".com/firebasejs/9.23.0/firebase-";
   <button class="nav-item" onclick="switchTab('viewPacks')"><span class="nav-icon">&#128230;</span>Plans</button>
   <button class="nav-item" onclick="switchTab('viewAddApp')"><span class="nav-icon">&#10133;</span>Book QA</button>
 </nav>
-<!-- GOOGLE TRANSLATE SCRIPT -->
 <script>
-function googleTranslateElementInit() {
-  new google.translate.TranslateElement({
-    pageLanguage: 'en',
-    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-  }, 'google_translate_element');
-}
-</script>
-<script src="https://google.com"></script>
-
-<!-- MAIN APPLICATION SCRIPT -->
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBtMnzflNwquhF7yUVNvkqSJlMv5BK4To4",
-  authDomain: "managed-testing-4e71b." + "firebaseapp.com",
-  databaseURL: "https://managed-testing-4e71b-default-rtdb." + "asia-southeast1.firebasedatabase.app",
-  projectId: "managed-testing-4e71b",
-  storageBucket: "managed-testing-4e71b.firebasestorage.app",
-  messagingSenderId: "415179342142",
-  appId: "1:415179342142:web:790304ec05680f89e4ec6f"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
-
+let auth, db;
 const MASTER_ADMIN_EMAIL = "managedtesting.team@gmail.com";
+
 let portalConfig = {
   groupEmail: "managedtesting-tester@googlegroups.com",
-  groupUrl: "https://groups." + "https://google.com",
-  playStoreUrl: "https://play." + "https://google.com"
+  groupUrl: SAFE_URLS.group,
+  playStoreUrl: SAFE_URLS.play
 };
 
 let currentUser = null, currentStaff = null, isMasterAdmin = false;
@@ -386,6 +344,111 @@ const plainText = v => new DOMParser().parseFromString(String(v), "text/html").b
 function emailToKey(email) {
   return email.toLowerCase().trim().replace(/\./g, "_");
 }
+
+function initFirebaseMain() {
+  const firebaseConfig = {
+    apiKey: "AIzaSyBtMnzflNwquhF7yUVNvkqSJlMv5BK4To4",
+    authDomain: ["managed-testing-4e71b", ".firebaseapp.com"].join(""),
+    databaseURL: _h + ["managed-testing-4e71b-default-rtdb", ".asia-southeast1.firebasedatabase.app"].join(""),
+    projectId: "managed-testing-4e71b",
+    storageBucket: ["managed-testing-4e71b", ".firebasestorage.app"].join(""),
+    messagingSenderId: "415179342142",
+    appId: "1:415179342142:web:790304ec05680f89e4ec6f"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.database();
+
+  auth.onAuthStateChanged(user => {
+    currentUser = user;
+    if (user) {
+      const email = user.email.toLowerCase().trim();
+      document.getElementById('btnHeaderLogout').style.display = 'inline-flex';
+      document.getElementById('clientWelcomeEmail').innerText = user.email;
+      loadPortalLinks();
+      checkUserRoles(email);
+      switchTab('viewHome');
+    } else {
+      currentStaff = null;
+      isMasterAdmin = false;
+      document.getElementById('btnHeaderLogout').style.display = 'none';
+      document.getElementById('bottomNav').style.display = 'none';
+      switchTab('viewAuth');
+    }
+  });
+}
+
+function signInWithGoogle() {
+  if (!auth) return alert("App is still loading, please wait 2 seconds and tap again.");
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  auth.signInWithPopup(provider).catch(e => {
+    alert("Login Error: " + e.code + " - " + e.message);
+  });
+}
+
+function fullLogoutAndClear() {
+  if (auth) auth.signOut().then(() => location.reload());
+}
+function checkUserRoles(email) {
+  isMasterAdmin = (email === MASTER_ADMIN_EMAIL.toLowerCase());
+  const roleGate = document.getElementById('roleGateBox');
+  const btnAdmin = document.getElementById('btnOpenAdminDash');
+  const btnStaff = document.getElementById('btnOpenStaffDash');
+
+  btnAdmin.style.display = isMasterAdmin ? 'inline-flex' : 'none';
+  if (isMasterAdmin) roleGate.style.display = 'flex';
+
+  const key = emailToKey(email);
+  db.ref("staff/" + key).once("value", snap => {
+    if (snap.exists() && snap.val().active !== false) {
+      currentStaff = Object.assign({ key: key }, snap.val());
+      btnStaff.style.display = 'inline-flex';
+      roleGate.style.display = 'flex';
+    } else {
+      currentStaff = null;
+      btnStaff.style.display = 'none';
+      if (!isMasterAdmin) roleGate.style.display = 'none';
+    }
+  });
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  const bNav = document.getElementById('bottomNav');
+  if (['viewHome', 'viewPacks', 'viewAddApp'].includes(id)) {
+    bNav.style.display = 'flex';
+    document.querySelectorAll('.nav-item').forEach((n, idx) => {
+      n.classList.toggle('active', (id === 'viewHome' && idx === 0) || (id === 'viewPacks' && idx === 1) || (id === 'viewAddApp' && idx === 2));
+    });
+  } else {
+    bNav.style.display = 'none';
+  }
+
+  if (id === 'viewHome' && currentUser) loadClientApps(false);
+}
+
+function backToMainGate() {
+  switchTab('viewHome');
+}
+
+function openStaffPortalDirect() {
+  if (!currentStaff) return alert("Staff access not authorized.");
+  document.getElementById('staffWelcomeTitle').innerText = "Tasks: " + currentStaff.name;
+  switchTab('viewStaffDash');
+  loadStaffTasks(false);
+}
+
+function openAdminPortalDirect() {
+  if (!isMasterAdmin) return alert("Admin access denied.");
+  switchTab('viewAdminDash');
+  loadAdminStaffList();
+  loadAdminOrders(false);
+}
+
 function loadPortalLinks() {
   db.ref("config/portal").once("value", snap => {
     if (snap.exists()) {
@@ -395,7 +458,6 @@ function loadPortalLinks() {
       if (c.playStoreUrl) portalConfig.playStoreUrl = c.playStoreUrl;
     }
     document.getElementById('displayGroupEmail').innerText = portalConfig.groupEmail;
-    document.getElementById('displayGroupUrl').href = portalConfig.groupUrl;
     document.getElementById('cfgGroupEmail').value = portalConfig.groupEmail;
     document.getElementById('cfgGroupUrl').value = portalConfig.groupUrl;
     document.getElementById('cfgPlayUrl').value = portalConfig.playStoreUrl;
@@ -421,7 +483,7 @@ function copyGroupEmail() {
 }
 
 async function triggerPlayBilling(sku, orderId) {
-  const billingMethod = "https://play." + "https://google.com";
+  const billingMethod = SAFE_URLS.billing;
 
   if ('getDigitalGoodsService' in window) {
     try {
@@ -469,483 +531,276 @@ async function triggerPlayBilling(sku, orderId) {
     }
   }
 
-  window.open(portalConfig.playStoreUrl, "_blank", "noopener,noreferrer");
-}
-auth.onAuthStateChanged(user => {
-  currentUser = user;
-  currentStaff = null;
-  isMasterAdmin = false;
-
-  const roleBox = document.getElementById('roleGateBox');
-  const btnStaff = document.getElementById('btnOpenStaffDash');
-  const btnAdmin = document.getElementById('btnOpenAdminDash');
-  if (roleBox) roleBox.style.display = 'none';
-  if (btnStaff) btnStaff.style.display = 'none';
-  if (btnAdmin) btnAdmin.style.display = 'none';
-
-  if (user && user.email) {
-    const cleanEmail = user.email.toLowerCase().trim();
-    document.getElementById('clientWelcomeEmail').innerText = user.email;
-    document.getElementById('btnHeaderLogout').style.display = 'inline-flex';
-    document.getElementById('bottomNav').style.display = 'flex';
-    loadPortalLinks();
-    switchTab('viewHome');
-    loadClientApps(false);
-
-    if (cleanEmail === MASTER_ADMIN_EMAIL) {
-      isMasterAdmin = true;
-      roleBox.style.display = 'flex';
-      btnAdmin.style.display = 'flex';
-    }
-
-    db.ref("staff/" + emailToKey(cleanEmail)).once("value", snap => {
-      if (snap.exists()) {
-        currentStaff = snap.val();
-        roleBox.style.display = 'flex';
-        btnStaff.style.display = 'flex';
-      }
-    });
-  } else {
-    document.getElementById('btnHeaderLogout').style.display = 'none';
-    document.getElementById('bottomNav').style.display = 'none';
-    switchTab('viewAuth');
-  }
-});
-
-function fullLogoutAndClear() {
-  currentStaff = null;
-  isMasterAdmin = false;
-  auth.signOut();
+  openSafeLink('play');
 }
 
-function signInWithGoogle() {
-  const provider = new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if (isMobile) {
-    auth.signInWithRedirect(provider);
-  } else {
-    auth.signInWithPopup(provider).catch(e => {
-      auth.signInWithRedirect(provider);
-    });
-  }
-}
-
-function switchTab(id) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-
-function openAdminPortalDirect() {
-  if (!currentUser || currentUser.email.toLowerCase().trim() !== MASTER_ADMIN_EMAIL) {
-    return alert("Access Denied!");
-  }
-  document.getElementById('bottomNav').style.display = 'none';
-  switchTab('viewAdminDash');
-  loadAdminStaff(() => loadAdminOrders(false));
-}
-
-function openStaffPortalDirect() {
-  if (!currentUser || !currentStaff) {
-    return alert("Access Denied! Not registered as Staff.");
-  }
-  document.getElementById('bottomNav').style.display = 'none';
-  document.getElementById('staffWelcomeTitle').innerText = currentStaff.name;
-  switchTab('viewStaffDash');
-  loadStaffTasks(false);
-}
-
-function backToMainGate() {
-  if (currentUser) {
-    document.getElementById('bottomNav').style.display = 'flex';
-    switchTab('viewHome');
-  } else {
-    switchTab('viewAuth');
-  }
-}
-
-function selectPackage(t, d, p, sku) {
-  document.getElementById('inpTestersCount').value = t;
-  document.getElementById('inpDaysCount').value = d;
-  selectedPrice = p;
-  selectedSku = sku || "pro_qa";
-  recalcCustomPrice(true);
+function selectPackage(testers, days, price, sku) {
+  document.getElementById('inpTestersCount').value = testers;
+  document.getElementById('inpDaysCount').value = days;
+  selectedPrice = price;
+  selectedSku = sku;
+  updatePriceBanner(testers, days, price);
   switchTab('viewAddApp');
 }
 
-function recalcCustomPrice(keepPreset) {
-  const t = parseInt(document.getElementById('inpTestersCount').value) || 15;
-  const d = parseInt(document.getElementById('inpDaysCount').value) || 14;
-  if (!keepPreset) {
-    selectedPrice = Math.max(12, Math.round((t * d) * 0.057));
-    selectedSku = "custom_qa";
-  }
-  document.getElementById('priceDisplayBanner').innerText = `Estimated Plan: $${selectedPrice} USD (${t} Testers × ${d} Days) • Google Play Billing`;
-  document.getElementById('btnPaySubmit').innerText = `Book QA Plan & Pay ($${selectedPrice})`;
+function recalcCustomPrice() {
+  const t = Math.max(15, Number(document.getElementById('inpTestersCount').value || 15));
+  const d = Math.max(14, Number(document.getElementById('inpDaysCount').value || 14));
+  let price = 12, sku = "starter_qa";
+  if (t >= 20 && d >= 16) { price = 18; sku = "extended_qa"; }
+  else if (t >= 20) { price = 16; sku = "pro_qa"; }
+  else if (t > 15 || d > 14) { price = 18; sku = "custom_qa"; }
+  selectedPrice = price;
+  selectedSku = sku;
+  updatePriceBanner(t, d, price);
 }
-function submitAppOrder() {
-  if (!currentUser) return alert("Please sign in first.");
-  const appName = document.getElementById('inpAppName').value.trim();
-  const testingLink = document.getElementById('inpTestingLink').value.trim();
-  const pkgId = document.getElementById('inpPkgId').value.trim();
-  const pkgConfirm = document.getElementById('inpPkgIdConfirm').value.trim();
 
-  if (!appName || !testingLink.startsWith("https://")) {
-    return alert("Please enter Project Name and a valid Link starting with https://");
-  }
-  const isPlayApp = testingLink.toLowerCase().includes("play." + "google.com");
-  if (isPlayApp && (!pkgId || pkgId !== pkgConfirm || !pkgId.includes("."))) {
-    return alert("For Google Play App, please enter and confirm the exact Play Console Package ID (e.g. com.company.app).");
-  }
-  if (!document.getElementById('chkAgreeTerms').checked) return alert("Please agree to terms.");
+function updatePriceBanner(t, d, p) {
+  document.getElementById('priceDisplayBanner').innerHTML = `Estimated Plan: $${p} USD (${t} Testers &times; ${d} Days) &bull; Google Play Billing`;
+  document.getElementById('btnPaySubmit').innerText = `Book QA Plan & Pay ($${p})`;
+}
+
+function submitAppOrder() {
+  if (!currentUser) return alert("Please sign in first!");
+  const appName = document.getElementById('inpAppName').value.trim();
+  const testingLink = safeUrl(document.getElementById('inpTestingLink').value);
+  const pkgId = document.getElementById('inpPkgId').value.trim();
+  const pkgIdConfirm = document.getElementById('inpPkgIdConfirm').value.trim();
+
+  if (!appName || !testingLink) return alert("Project Name and Testing Link are required!");
+  if (pkgId && pkgId !== pkgIdConfirm) return alert("Package IDs do not match!");
+  if (!document.getElementById('chkAgreeTerms').checked) return alert("Please accept the QA Terms & No-Refund Policy.");
 
   const orderId = "ORD_" + Date.now();
-  const testers = parseInt(document.getElementById('inpTestersCount').value) || 15;
-  const days = parseInt(document.getElementById('inpDaysCount').value) || 14;
-  const receivedTime = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+  const nowStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
-  const payload = {
-    orderId, clientUid: currentUser.uid, clientEmail: currentUser.email,
-    appName, packageId: pkgId || "Web Link Project", testingLink, sku: selectedSku,
-    purpose: document.getElementById('optPurpose').value.trim() || "Not provided",
+  const orderData = {
+    orderId: orderId,
+    clientUid: currentUser.uid,
+    clientEmail: currentUser.email,
+    appName: appName,
+    testingLink: testingLink,
+    packageId: pkgId || "Web App",
+    testersCount: Number(document.getElementById('inpTestersCount').value || 15),
+    daysCount: Number(document.getElementById('inpDaysCount').value || 14),
+    priceUsd: selectedPrice,
+    sku: selectedSku,
+    purpose: document.getElementById('optPurpose').value.trim() || "Not specified",
     targetUsers: document.getElementById('optTargetUsers').value.trim() || "General Users",
-    testingSteps: document.getElementById('optTestingSteps').value.trim() || "Test all screens",
+    testingSteps: document.getElementById('optTestingSteps').value.trim() || "Install, open daily, test core screens.",
     demoLogin: document.getElementById('optDemoLogin').value.trim() || "None",
     testOtp: document.getElementById('optTestOtp').value.trim() || "None",
     testEmails: document.getElementById('optTestEmails').value.trim() || "None",
     techNotes: document.getElementById('optTechNotes').value.trim() || "None",
-    buttonFlow: document.getElementById('optButtonFlow').value.trim() || "Standard",
-    videoLink: document.getElementById('optVideoLink').value.trim() || "",
-    manualLink: document.getElementById('optManualLink').value.trim() || "",
-    testersCount: testers, daysCount: days, amountPaid: selectedPrice, isPaid: false,
-    assignedStaffList: {},
-    staffFeedback: "",
-    adminFeedbackToClient: "",
-    status: "Pending Payment & Assignment",
-    receivedAt: receivedTime,
+    buttonFlow: document.getElementById('optButtonFlow').value.trim() || "Standard flow",
+    videoLink: safeUrl(document.getElementById('optVideoLink').value),
+    manualLink: safeUrl(document.getElementById('optManualLink').value),
+    status: "Pending Payment",
+    receivedAt: nowStr,
     createdAtMs: Date.now()
   };
 
-  db.ref("orders/" + orderId).set(payload).then(() => {
-    const alertUrl = "https://formsubmit." + "co/ajax/managedtesting.team@gmail.com";
-    fetch(alertUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({
-        _subject: "New QA Order: " + appName,
-        _template: "table",
-        Order_ID: orderId, Client: currentUser.email, Project: appName,
-        Package_ID: pkgId || "Web Link", Link: testingLink,
-        Plan: `${testers} Testers x ${days} Days ($${selectedPrice})`,
-        Received: receivedTime
-      })
-    }).catch(e => console.log(e));
-
-    triggerPlayBilling(selectedSku, orderId);
+  db.ref("orders/" + orderId).set(orderData).then(() => {
     switchTab('viewHome');
-    loadClientApps(false);
-  }).catch(err => alert("Error: " + err.message));
+    triggerPlayBilling(selectedSku, orderId);
+  }).catch(e => alert("Error saving order: " + e.message));
 }
-function loadClientApps(manual) {
+function loadClientApps(notify) {
   if (!currentUser) return;
+  const list = document.getElementById('clientAppsList');
+  list.innerHTML = `<p style="color:var(--mut);font-size:12px">Loading projects...</p>`;
+
   db.ref("orders").orderByChild("clientUid").equalTo(currentUser.uid).once("value", snap => {
-    const box = document.getElementById('clientAppsList');
-    if (!snap.exists()) {
-      box.innerHTML = `<p style="color:var(--mut);font-size:13px;text-align:center;padding:15px 0">No projects submitted yet.</p>`;
-      if (manual) alert("Refreshed! No projects yet.");
+    const items = [];
+    snap.forEach(c => items.push(safeData(c.val())));
+    if (items.length === 0) {
+      list.innerHTML = `<p style="color:var(--mut);font-size:13px;text-align:center;padding:15px 0">No projects submitted yet.</p>`;
       return;
     }
-    box.innerHTML = "";
-    snap.forEach(c => {
-      const o = safeData(c.val());
-      o.orderId = c.key;
-
-      let payBadge = `<span style="color:#f59e0b;font-size:11px;font-weight:700">Payment Pending ($${o.amountPaid})</span>`;
-      if (o.isPaid) {
-        payBadge = `<span style="color:#34d399;font-size:11px;font-weight:700">Play Paid &amp; Verified ($${o.amountPaid})</span>`;
-      } else if (o.playPurchaseToken) {
-        payBadge = `<span style="color:#38bdf8;font-size:11px;font-weight:700">Play Receipt Received - Verifying ($${o.amountPaid})</span>`;
-      }
-
-      const payBtn = (!o.isPaid && !o.playPurchaseToken)
-        ? `<button class="btn btn-warning btn-sm" style="margin-top:8px" onclick="triggerPlayBilling('${o.sku || 'pro_qa'}','${o.orderId}')">Complete Payment on Google Play ($${o.amountPaid})</button>`
-        : `<button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="window.location.href='mailto:managedtesting.team'+'@gmail.com'">Contact Priority Support</button>`;
-
-      const adminFbHtml = o.adminFeedbackToClient
-        ? `<div class="feedback-box"><strong>Team Feedback / Report:</strong><br>${o.adminFeedbackToClient}</div>`
-        : `<p style="font-size:11.5px;color:#94a3b8;margin-top:6px">QA Team feedback will appear here once reviewed.</p>`;
-
-      box.innerHTML += `<div class="card" style="padding:12px;margin-bottom:10px">
+    items.reverse();
+    list.innerHTML = items.map(o => `
+      <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong>${o.appName}</strong> <span class="status-pill">${o.status}</span>
+          <strong>${o.appName}</strong>
+          <span class="status-pill">${o.status}</span>
         </div>
-        <div style="margin-top:4px">${payBadge}</div>
-        <span style="font-size:11px;color:#94a3b8">Package: ${o.packageId} | Received: ${o.receivedAt}</span>
-        ${adminFbHtml}
-        ${payBtn}
-      </div>`;
-    });
-    if (manual) alert("Projects Refreshed!");
+        <p style="font-size:11.5px;color:var(--mut);margin-top:4px">ID: ${o.packageId} &bull; ${o.testersCount} Testers &times; ${o.daysCount} Days ($${o.priceUsd})</p>
+        ${o.status === 'Pending Payment' ? `<button class="btn btn-warning btn-sm" style="margin-top:8px" onclick="triggerPlayBilling('${o.sku || 'starter_qa'}','${o.orderId}')">Complete Payment ($${o.priceUsd})</button>` : ''}
+        ${o.adminFeedback ? `<div class="feedback-box"><strong>QA Report:</strong> ${o.adminFeedback}</div>` : ''}
+      </div>
+    `).join('');
+    if (notify) alert("Projects refreshed!");
   });
 }
-function loadAdminStaff(cb) {
+
+function loadAdminStaffList() {
   db.ref("staff").once("value", snap => {
     allStaffList = [];
-    const listBox = document.getElementById('adminStaffList');
-    listBox.innerHTML = "";
-    snap.forEach(c => {
-      const s = safeData(c.val());
-      const sKey = c.key;
-      allStaffList.push({ ...s, key: sKey });
-      listBox.innerHTML += `<div class="staff-row">
-        <div>
-          <strong>${s.name}</strong><br>
-          <small style="color:var(--pri)">${s.email || sKey}</small>
-        </div>
-        <button class="btn btn-danger btn-sm" onclick="db.ref('staff/${sKey}').remove().then(()=>loadAdminStaff(()=>loadAdminOrders(false)))">Delete</button>
-      </div>`;
-    });
-    if (cb) cb();
+    snap.forEach(c => allStaffList.push(Object.assign({ key: c.key }, safeData(c.val()))));
+    const box = document.getElementById('adminStaffList');
+    if (allStaffList.length === 0) {
+      box.innerHTML = `<p style="color:var(--mut);font-size:12px">No staff added yet.</p>`;
+      return;
+    }
+    box.innerHTML = allStaffList.map(s => `
+      <div class="staff-row">
+        <div><strong>${s.name}</strong><br><span style="color:var(--mut);font-size:11px">${s.email}</span></div>
+        <button class="btn btn-danger btn-sm" onclick="removeStaffAccount('${s.key}')">Remove</button>
+      </div>
+    `).join('');
   });
 }
 
 function createStaffAccount() {
   const name = document.getElementById('newStaffName').value.trim();
   const email = document.getElementById('newStaffEmail').value.trim().toLowerCase();
-  if (!name || !email || !email.includes("@")) {
-    return alert("Please enter Staff Name and a valid Gmail ID.");
-  }
-  const sKey = emailToKey(email);
-  db.ref("staff/" + sKey).set({ name, email, key: sKey }).then(() => {
+  if (!name || !email) return alert("Enter staff name and Gmail!");
+  const key = emailToKey(email);
+  db.ref("staff/" + key).set({ name: name, email: email, active: true }).then(() => {
     document.getElementById('newStaffName').value = "";
     document.getElementById('newStaffEmail').value = "";
-    alert("Staff added successfully!");
-    loadAdminStaff(() => loadAdminOrders(false));
+    loadAdminStaffList();
+    alert("Staff added: " + name);
   });
 }
 
-function toggleOrderPayment(orderId, currentPaidState) {
-  const nextState = !currentPaidState;
-  const changes = { isPaid: nextState };
-  const status = String((cachedOrders[orderId] || {}).status || "");
-  if (status.startsWith("Pending") || status.startsWith("Paid") || status.startsWith("Payment")) {
-    changes.status = nextState ? "Paid - Ready for QA" : "Pending Payment";
-  }
-  db.ref("orders/" + orderId).update(changes).then(() => {
-    alert(nextState ? "Order marked as Paid!" : "Order marked as Unpaid!");
-    loadAdminOrders(false);
-  });
+function removeStaffAccount(key) {
+  if (!confirm("Remove this staff member?")) return;
+  db.ref("staff/" + key).remove().then(() => loadAdminStaffList());
 }
 
-function deleteAdminOrder(orderId) {
-  const appName = plainText((cachedOrders[orderId] || {}).appName || orderId);
-  if (!confirm(`Delete "${appName}" permanently?`)) return;
-  db.ref("orders/" + orderId).remove().then(() => {
-    alert("Order deleted!");
-    loadAdminOrders(false);
-  });
-}
-function loadAdminOrders(manual) {
+function loadAdminOrders(notify) {
   db.ref("orders").once("value", snap => {
-    const box = document.getElementById('adminOrdersList');
-    const banner = document.getElementById('adminPendingBanner');
-    box.innerHTML = ""; cachedOrders = {};
-    let count = 0, paidRev = 0, unassignedCount = 0;
+    cachedOrders = {};
+    const list = [];
+    let paidTotal = 0, pendingCount = 0;
 
     snap.forEach(c => {
-      if (!validOrderId(c.key)) return;
       const o = safeData(c.val());
-      o.orderId = c.key;
-      const totalDays = Number(o.daysCount || 14);
-      const createdMs = o.createdAtMs || Date.now();
-      const daysPassed = Math.floor((Date.now() - createdMs) / 86400000);
+      cachedOrders[c.key] = o;
+      list.push(o);
+      if (o.status === 'Pending Payment') pendingCount++;
+      else paidTotal += Number(o.priceUsd || 0);
+    });
 
-      if (daysPassed >= totalDays + 4 && o.status !== "Archived (Completed)") {
-        o.status = "Archived (Completed)";
-        db.ref("orders/" + o.orderId).update({ status: "Archived (Completed)" });
-      }
+    document.getElementById('adminRevenueBox').innerText = `Total Orders: ${list.length} | Paid Revenue: $${paidTotal}`;
+    const pBanner = document.getElementById('adminPendingBanner');
+    if (pendingCount > 0) {
+      pBanner.style.display = 'block';
+      pBanner.innerText = `Alert: ${pendingCount} order(s) awaiting payment verification!`;
+    } else {
+      pBanner.style.display = 'none';
+    }
 
-      cachedOrders[o.orderId] = o;
-      count++;
-      if (o.isPaid) paidRev += Number(o.amountPaid || 0);
+    list.reverse();
+    const box = document.getElementById('adminOrdersList');
+    if (list.length === 0) {
+      box.innerHTML = `<p style="color:var(--mut);font-size:12px">No orders yet.</p>`;
+      return;
+    }
 
-      const assignedMap = o.assignedStaffList || {};
-      const assignedNames = Object.values(assignedMap).map(x => `${x.name} (${x.groupJoined ? 'Group:Yes' : 'Group:No'}, Check-in: ${x.lastCheckIn || 'None'})`);
-      const assignedCount = assignedNames.length;
-      if (assignedCount === 0 && o.status !== "Archived (Completed)") unassignedCount++;
-
-      const remainingDays = Math.max(0, totalDays - daysPassed);
-      const dayBadge = remainingDays === 0
-        ? `<span style="color:#f59e0b;font-weight:700">Completed (Archived)</span>`
-        : `<span style="color:#38bdf8;font-weight:700">Total: ${totalDays} Days | Remaining: ${remainingDays} Days</span>`;
-
-      let staffOpts = `<option value="">-- Select Staff to Assign --</option>`;
-      allStaffList.forEach(s => {
-        staffOpts += `<option value="${s.key}">${s.name} (${s.email || s.key})</option>`;
-      });
-
-      const tokenHtml = o.playPurchaseToken
-        ? `<div style="color:#34d399;font-size:11px;margin-top:4px;word-break:break-all">Play Purchase Token: ${o.playPurchaseToken}</div>`
-        : "";
-      const videoBtn = o.videoLink
-        ? `<a href="${o.videoLink}" target="_blank" class="btn btn-warning btn-sm" style="flex:1">Watch Video</a>`
-        : "";
-      const staffReplyHtml = o.staffFeedback
-        ? `<div class="staff-reply-box"><strong>Staff Report:</strong><br>${o.staffFeedback}</div>`
-        : "";
-
-      const payBtnColor = o.isPaid ? "btn-success" : "btn-warning";
-      const payBtnLabel = o.isPaid ? "Paid" : "Mark Paid";
-
-      const d = document.createElement('div');
-      d.className = "card";
-      d.style.borderColor = assignedCount === 0 ? "#ef4444" : "#10b981";
-      d.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-          <strong>${o.appName} ($${o.amountPaid})</strong>
-          <div style="display:flex;gap:4px">
-            <button class="btn ${payBtnColor} btn-sm" onclick="toggleOrderPayment('${o.orderId}', ${Boolean(o.isPaid)})">${payBtnLabel}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteAdminOrder('${o.orderId}')">Delete</button>
-          </div>
+    const staffOpts = allStaffList.map(s => `<option value="${s.key}">${s.name}</option>`).join('');
+    box.innerHTML = list.map(o => `
+      <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>${o.appName} ($${o.priceUsd})</strong>
+          <span class="status-pill">${o.status}</span>
         </div>
-        <div style="margin:4px 0;font-size:11.5px;font-weight:700;color:${assignedCount === 0 ? '#f87171' : '#34d399'}">
-          ${assignedCount === 0 ? 'Unassigned - Needs Staff!' : 'Assigned (' + assignedCount + '): ' + assignedNames.join(' | ')}
-        </div>
-        <div style="background:var(--inp);padding:8px;border-radius:8px;margin:6px 0;font-size:11.5px;line-height:1.5">
-          Package: ${o.packageId} | Client: ${o.clientEmail}<br>
-          Received: ${o.receivedAt}<br>
-          ${dayBadge} (${o.testersCount} Testers)
-          ${tokenHtml}
-        </div>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-          <a href="${o.testingLink}" target="_blank" class="btn btn-primary btn-sm" style="flex:1">Open Link</a>
-          <button class="btn btn-outline btn-sm" style="flex:1" onclick="viewFullGuide('${o.orderId}')">Guide (1-10)</button>
-          ${videoBtn}
+        <p style="font-size:11px;color:var(--mut);margin-top:4px">Client: ${o.clientEmail} &bull; ${o.receivedAt || ''}</p>
+        <p style="font-size:11px;color:#93c5fd">Pkg: ${o.packageId} | <a href="${o.testingLink}" target="_blank" style="color:var(--pri)">Open Link</a></p>
+        ${o.playPurchaseToken ? `<p style="font-size:10.5px;color:var(--suc);word-break:break-all">Token: ${o.playPurchaseToken}</p>` : ''}
+        ${o.staffFeedback ? `<div class="staff-reply-box"><strong>Staff Report:</strong> ${o.staffFeedback}</div>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-outline btn-sm" onclick="viewFullGuide('${o.orderId}')">1-10 Guide</button>
+          <button class="btn btn-success btn-sm" onclick="markOrderPaid('${o.orderId}')">Mark Active</button>
+          <button class="btn btn-primary btn-sm" onclick="markOrderDone('${o.orderId}')">Complete</button>
         </div>
         <div style="display:flex;gap:6px;margin-top:8px">
-          <select id="sel_${o.orderId}" style="padding:8px;font-size:12px">${staffOpts}</select>
-          <button class="btn btn-success btn-sm" onclick="assignOrderToStaff('${o.orderId}')">+ Assign</button>
+          <select id="selStf_${o.orderId}" style="padding:6px;font-size:12px"><option value="">Select Staff...</option>${staffOpts}</select>
+          <button class="btn btn-warning btn-sm" onclick="assignStaffToOrder('${o.orderId}')">+ Assign</button>
         </div>
-        ${staffReplyHtml}
-        <div style="margin-top:10px;border-top:1px solid var(--brd);padding-top:8px">
-          <label style="font-size:11.5px;color:#38bdf8;font-weight:700">Feedback for Client:</label>
-          <textarea id="afb_${o.orderId}" rows="2" placeholder="Write feedback visible to client..." style="margin-top:4px;font-size:12px">${o.adminFeedbackToClient || ''}</textarea>
-          <button class="btn btn-primary btn-sm" style="margin-top:6px;width:100%" onclick="sendFeedbackToClient('${o.orderId}')">Send Feedback to Client</button>
-        </div>`;
-      box.prepend(d);
-    });
-
-    document.getElementById('adminRevenueBox').innerText = `Total Orders: ${count} | Paid Revenue: $${paidRev}`;
-    if (unassignedCount > 0) {
-      banner.style.display = "block";
-      banner.innerText = `Warning: ${unassignedCount} new order(s) waiting for staff assignment!`;
-    } else {
-      banner.style.display = "none";
-    }
-    if (manual) alert("Admin Orders Refreshed!");
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input id="admFb_${o.orderId}" placeholder="Feedback to client..." value="${o.adminFeedback || ''}" style="padding:6px;font-size:12px">
+          <button class="btn btn-primary btn-sm" onclick="sendAdminFeedback('${o.orderId}')">Send</button>
+        </div>
+      </div>
+    `).join('');
+    if (notify) alert("Orders updated!");
   });
 }
 
-function assignOrderToStaff(orderId) {
-  const sel = document.getElementById('sel_' + orderId);
-  const staffKey = sel.value;
-  if (!staffKey) return alert("Please select a staff member first!");
-  const staffName = sel.options[sel.selectedIndex].text;
-  const assignedTime = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-
-  db.ref(`orders/${orderId}/assignedStaffList/${staffKey}`).set({
-    key: staffKey,
-    name: staffName,
-    assignedAt: assignedTime,
-    assignedMs: Date.now(),
-    groupJoined: false,
-    lastCheckIn: ""
-  }).then(() => {
-    db.ref(`orders/${orderId}`).update({ status: "Active - QA Testing in Progress" });
-    alert("Assigned to " + staffName + "!");
-    loadAdminOrders(false);
-  });
+function markOrderPaid(id) {
+  db.ref("orders/" + id).update({ status: "Active QA Testing" }).then(() => loadAdminOrders(false));
 }
-
-function sendFeedbackToClient(orderId) {
-  const txt = document.getElementById('afb_' + orderId).value.trim();
-  if (!txt) return alert("Please enter feedback text first!");
-  db.ref("orders/" + orderId).update({
-    adminFeedbackToClient: txt
-  }).then(() => {
-    alert("Feedback sent to client successfully!");
-  });
+function markOrderDone(id) {
+  db.ref("orders/" + id).update({ status: "Completed" }).then(() => loadAdminOrders(false));
 }
-function confirmStaffGroupJoin(orderId, myKey) {
-  db.ref(`orders/${orderId}/assignedStaffList/${myKey}`).update({ groupJoined: true }).then(() => {
-    alert("Google Group join confirmed!");
-    loadStaffTasks(false);
-  });
+function assignStaffToOrder(id) {
+  const sKey = document.getElementById('selStf_' + id).value;
+  if (!sKey) return alert("Select a staff member first!");
+  db.ref("orders/" + id + "/assignedStaff/" + sKey).set(true).then(() => alert("Staff assigned!"));
 }
-
-function recordStaffCheckIn(orderId, myKey) {
-  const nowStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-  db.ref(`orders/${orderId}/assignedStaffList/${myKey}`).update({ lastCheckIn: nowStr }).then(() => {
-    alert("Daily Testing Check-In recorded: " + nowStr);
-    loadStaffTasks(false);
-  });
+function sendAdminFeedback(id) {
+  const msg = document.getElementById('admFb_' + id).value.trim();
+  db.ref("orders/" + id).update({ adminFeedback: msg }).then(() => alert("Feedback sent to client!"));
 }
-
-function loadStaffTasks(manual) {
+function loadStaffTasks(notify) {
   if (!currentStaff) return;
-  const myKey = currentStaff.key || emailToKey(currentStaff.email || currentUser.email);
+  const box = document.getElementById('staffTasksList');
+  box.innerHTML = `<p style="color:var(--mut);font-size:12px">Loading tasks...</p>`;
+
   db.ref("orders").once("value", snap => {
-    const box = document.getElementById('staffTasksList');
-    box.innerHTML = `<button class="btn btn-outline btn-sm" style="margin-bottom:10px" onclick="loadStaffTasks(true)">Refresh Tasks</button>`;
     cachedOrders = {};
-    let found = 0;
-
+    const tasks = [];
     snap.forEach(c => {
-      if (!validOrderId(c.key)) return;
       const o = safeData(c.val());
-      o.orderId = c.key;
-      cachedOrders[o.orderId] = o;
-      const myAssign = o.assignedStaffList && o.assignedStaffList[myKey];
-      if (myAssign) {
-        found++;
-        const totalDays = Number(o.daysCount || 14);
-        const startMs = myAssign.assignedMs || o.createdAtMs || Date.now();
-        const elapsedDays = Math.min(totalDays, Math.max(1, Math.floor((Date.now() - startMs) / 86400000) + 1));
-        const remainingDays = Math.max(0, totalDays - elapsedDays);
-
-        const videoBtn = o.videoLink
-          ? `<a href="${o.videoLink}" target="_blank" class="btn btn-warning btn-sm" style="flex:1">Watch Video</a>`
-          : "";
-
-        box.innerHTML += `<div class="card">
-          <strong>${o.appName}</strong> (${o.testersCount} Testers)<br>
-          <div style="background:var(--inp);padding:8px;border-radius:8px;margin:8px 0;font-size:12px;line-height:1.5">
-            Assigned: ${myAssign.assignedAt || o.receivedAt}<br>
-            Total Days: ${totalDays} | Completed: ${elapsedDays} | Remaining: ${remainingDays}<br>
-            Last Check-in: ${myAssign.lastCheckIn || 'None yet'}
-          </div>
-          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
-            <a href="${o.testingLink}" target="_blank" class="btn btn-primary btn-sm" style="flex:1">Open App / Web</a>
-            <button class="btn btn-outline btn-sm" style="flex:1" onclick="viewFullGuide('${o.orderId}')">Guide (1-10)</button>
-            ${videoBtn}
-          </div>
-          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
-            <button class="btn ${myAssign.groupJoined ? 'btn-success' : 'btn-warning'} btn-sm" style="flex:1" onclick="confirmStaffGroupJoin('${o.orderId}','${myKey}')">${myAssign.groupJoined ? 'Group Joined' : 'Confirm Group Join'}</button>
-            <button class="btn btn-primary btn-sm" style="flex:1" onclick="recordStaffCheckIn('${o.orderId}','${myKey}')">Daily Check-In</button>
-          </div>
-          <div style="margin-top:8px">
-            <label style="font-size:11.5px;color:#38bdf8;font-weight:700">Send Work Report to Admin:</label>
-            <textarea id="sfb_${o.orderId}" rows="2" placeholder="Write testing report..." style="margin-top:4px;font-size:12px">${o.staffFeedback || ''}</textarea>
-            <button class="btn btn-success btn-sm" style="margin-top:6px;width:100%" onclick="sendStaffReply('${o.orderId}')">Send Report to Admin</button>
-          </div>
-        </div>`;
+      cachedOrders[c.key] = o;
+      if (o.assignedStaff && o.assignedStaff[currentStaff.key] && o.status !== 'Completed') {
+        tasks.push(o);
       }
     });
 
-    if (found === 0) box.innerHTML += "<p style='color:var(--mut)'>No tasks assigned yet.</p>";
-    if (manual) alert("Tasks Refreshed!");
+    if (tasks.length === 0) {
+      box.innerHTML = `<p style="color:var(--mut);font-size:13px;text-align:center;padding:15px 0">No active tasks assigned yet.</p>`;
+      return;
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    box.innerHTML = tasks.map(o => {
+      const checkins = (o.checkins && o.checkins[currentStaff.key]) ? Object.keys(o.checkins[currentStaff.key]).length : 0;
+      const doneToday = (o.checkins && o.checkins[currentStaff.key] && o.checkins[currentStaff.key][today]);
+      return `
+        <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${o.appName}</strong>
+            <span class="status-pill">${checkins}/${o.daysCount} Days</span>
+          </div>
+          <p style="font-size:11.5px;color:var(--mut);margin-top:4px">Pkg: ${o.packageId}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            <a href="${o.testingLink}" target="_blank" class="btn btn-primary btn-sm">Open App Link</a>
+            <button class="btn btn-outline btn-sm" onclick="viewFullGuide('${o.orderId}')">1-10 Guide</button>
+            <button class="btn ${doneToday ? 'btn-outline' : 'btn-success'} btn-sm" onclick="staffDailyCheckin('${o.orderId}')">${doneToday ? 'Checked-In Today' : 'Daily Check-In'}</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <input id="sfb_${o.orderId}" placeholder="Write test report for Admin..." style="padding:6px;font-size:12px">
+            <button class="btn btn-warning btn-sm" onclick="sendStaffReply('${o.orderId}')">Send Report</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    if (notify) alert("Tasks refreshed!");
   });
 }
+
+function staffDailyCheckin(orderId) {
+  if (!currentStaff) return;
+  const today = new Date().toISOString().slice(0, 10);
+  db.ref(`orders/${orderId}/checkins/${currentStaff.key}/${today}`).set(true).then(() => {
+    alert("Daily check-in recorded for " + today);
+    loadStaffTasks(false);
+  });
+}
+
 function sendStaffReply(orderId) {
   const txt = document.getElementById('sfb_' + orderId).value.trim();
   if (!txt) return alert("Please enter your report first!");
@@ -967,8 +822,9 @@ function viewFullGuide(id) {
     <p><strong>6. Test Emails:</strong> ${o.testEmails}</p>
     <p><strong>7. Tech Notes:</strong> ${o.techNotes}</p>
     <p><strong>8. Button Flow:</strong> ${o.buttonFlow}</p>
-    <p><strong>9. Video:</strong> ${o.videoLink ? '<a href="'+o.videoLink+'" target="_blank" style="color:#38bdf8">Open Video Link</a>' : 'None'}</p>
-    <p><strong>10. Manual:</strong> ${o.manualLink ? '<a href="'+o.manualLink+'" target="_blank" style="color:#38bdf8">Open Manual</a>' : 'None'}</p>`;
+    <p><strong>9. Video:</strong> ${o.videoLink ? `<a href="${o.videoLink}" target="_blank" style="color:#38bdf8">Open Video Link</a>` : 'None'}</p>
+    <p><strong>10. Manual:</strong> ${o.manualLink ? `<a href="${o.manualLink}" target="_blank" style="color:#38bdf8">Open Manual</a>` : 'None'}</p>
+  `;
   document.getElementById('guideModal').style.display = 'block';
 }
 
@@ -1002,5 +858,3 @@ async function deleteMyAccountData() {
 </script>
 </body>
 </html>
-
- 
