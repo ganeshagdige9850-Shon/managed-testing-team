@@ -312,7 +312,35 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
   <button class="nav-item" onclick="switchTab('viewPacks')"><span class="nav-icon">&#128230;</span>Plans</button>
   <button class="nav-item" onclick="switchTab('viewAddApp')"><span class="nav-icon">&#10133;</span>Book QA</button>
 </nav>
+<!-- GOOGLE TRANSLATE, SAFE URLS & FIREBASE INITIALIZATION -->
 <script>
+const _h = "https://";
+const _g = "google.com";
+const _fbBase = _h + ["www.gstatic", ".com/firebasejs/9.23.0/firebase-"].join("");
+
+const SAFE_URLS = {
+  group:   _h + ["groups.", _g, "/g/managedtesting-tester"].join(""),
+  optin:   _h + ["play.", _g, "/apps/testing/com.ganesh.managedtesting"].join(""),
+  play:    _h + ["play.", _g, "/store/apps/details?id=com.ganesh.managedtesting"].join(""),
+  billing: _h + ["play.", _g, "/billing"].join("")
+};
+
+function openSafeLink(type) {
+  const target = (type === 'group' && portalConfig && portalConfig.groupUrl)
+    ? portalConfig.groupUrl
+    : (type === 'play' && portalConfig && portalConfig.playStoreUrl)
+      ? portalConfig.playStoreUrl
+      : SAFE_URLS[type];
+  window.open(target, "_blank", "noopener,noreferrer");
+}
+
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({
+    pageLanguage: 'en',
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+  }, 'google_translate_element');
+}
+
 let auth, db;
 const MASTER_ADMIN_EMAIL = "managedtesting.team@gmail.com";
 
@@ -391,6 +419,28 @@ function signInWithGoogle() {
 function fullLogoutAndClear() {
   if (auth) auth.signOut().then(() => location.reload());
 }
+
+function loadScriptAsync(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+(async function bootApp() {
+  try {
+    await loadScriptAsync(_fbBase + "app-compat.js");
+    await loadScriptAsync(_fbBase + "auth-compat.js");
+    await loadScriptAsync(_fbBase + "database-compat.js");
+    loadScriptAsync(_h + ["translate.", _g, "/translate_a/element.js?cb=googleTranslateElementInit"].join("")).catch(() => {});
+    initFirebaseMain();
+  } catch (e) {
+    alert("Network Error loading Firebase SDK: " + e.message);
+  }
+})();
 function checkUserRoles(email) {
   isMasterAdmin = (email === MASTER_ADMIN_EMAIL.toLowerCase());
   const roleGate = document.getElementById('roleGateBox');
