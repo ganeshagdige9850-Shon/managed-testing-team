@@ -7,6 +7,13 @@
 <link rel="manifest" href="/mtt_manifest.json">
 <meta name="theme-color" content="#0f172a">
 <link rel="apple-touch-icon" href="/launchericon-192x192.png">
+<script>
+window.onerror = (msg, src, line) => alert("JS Error (Line " + line + "): " + msg);
+window.onunhandledrejection = (e) => {
+  const m = e.reason && e.reason.message ? e.reason.message : String(e.reason || "");
+  if (m && !m.includes("popup")) alert("Notice: " + m);
+};
+</script>
 <style>
 :root{--bg:#0b0f19;--card:#131b2e;--inp:#1e293b;--pri:#38bdf8;--suc:#10b981;--war:#f59e0b;--dan:#ef4444;--txt:#f8fafc;--mut:#94a3b8;--brd:#2d3748}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
@@ -64,7 +71,7 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
     <img src="/launchericon-192x192.png" style="width:70px;height:70px;border-radius:16px;margin-bottom:12px;border:2px solid var(--pri)" onerror="this.style.display='none'">
     <h2 style="color:var(--pri);font-size:22px;margin-bottom:8px">Managed Testing Team</h2>
     <p style="color:var(--mut);font-size:13.5px;margin-bottom:20px;line-height:1.5"><strong style="color:var(--suc);letter-spacing:1px">REAL TESTERS</strong> &bull; Professional QA App &amp; Web Testing.<br>One-tap verification with Google.</p>
-    <button class="btn btn-google" style="padding:15px;font-size:15px" onclick="signInWithGoogle()">Continue with Google</button>
+    <button type="button" class="btn btn-google" style="padding:15px;font-size:15px" onclick="signInWithGoogle()">Continue with Google</button>
     <p style="font-size:11.5px;color:var(--mut);margin-top:16px">By signing in, you agree to our <a href="javascript:void(0)" onclick="document.getElementById('privacyModal').style.display='block'" style="color:var(--pri);text-decoration:underline">Privacy Policy &amp; QA Service Terms</a>.</p>
   </div>
 
@@ -139,6 +146,7 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
     <button class="btn btn-danger btn-sm" style="width:100%" onclick="deleteMyAccountData()">Delete My Account &amp; Data</button>
   </div>
 </div>
+
 <!-- QA PLANS VIEW -->
 <div id="viewPacks" class="view">
   <div class="card">
@@ -233,7 +241,6 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
     <div id="staffTasksList"></div>
   </div>
 </div>
-
 <!-- MANAGER ADMIN DASHBOARD VIEW -->
 <div id="viewAdminDash" class="view">
   <div class="card" style="border-color:var(--war)">
@@ -312,7 +319,7 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
   <button class="nav-item" onclick="switchTab('viewPacks')"><span class="nav-icon">&#128230;</span>Plans</button>
   <button class="nav-item" onclick="switchTab('viewAddApp')"><span class="nav-icon">&#10133;</span>Book QA</button>
 </nav>
-<!-- GOOGLE TRANSLATE, SAFE URLS & FIREBASE INITIALIZATION -->
+<!-- GOOGLE TRANSLATE & SAFE FIREBASE LOADER -->
 <script>
 const _h = "https://";
 const _g = "google.com";
@@ -341,6 +348,29 @@ function googleTranslateElementInit() {
   }, 'google_translate_element');
 }
 
+function loadScriptAsync(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+(async function bootApp() {
+  try {
+    await loadScriptAsync(_fbBase + "app-compat.js");
+    await loadScriptAsync(_fbBase + "auth-compat.js");
+    await loadScriptAsync(_fbBase + "database-compat.js");
+    loadScriptAsync(_h + ["translate.", _g, "/translate_a/element.js?cb=googleTranslateElementInit"].join("")).catch(() => {});
+    initFirebaseMain();
+  } catch (e) {
+    alert("Network Error loading Firebase SDK: " + e.message);
+  }
+})();
+</script>
+<script>
 let auth, db;
 const MASTER_ADMIN_EMAIL = "managedtesting.team@gmail.com";
 
@@ -388,6 +418,10 @@ function initFirebaseMain() {
   auth = firebase.auth();
   db = firebase.database();
 
+  auth.getRedirectResult().catch(err => {
+    if (err && err.code) alert("Redirect Error: " + err.code + " - " + err.message);
+  });
+
   auth.onAuthStateChanged(user => {
     currentUser = user;
     if (user) {
@@ -411,37 +445,18 @@ function signInWithGoogle() {
   if (!auth) return alert("App is still loading, please wait 2 seconds and tap again.");
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-    auth.signInWithPopup(provider).catch(e => {
-    alert("Login Error: " + e.code + " - " + e.message);
+  auth.signInWithPopup(provider).catch(e => {
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/cancelled-popup-request') {
+      auth.signInWithRedirect(provider);
+    } else {
+      alert("Login Error: " + e.code + " - " + e.message);
+    }
   });
-  
 }
 
 function fullLogoutAndClear() {
   if (auth) auth.signOut().then(() => location.reload());
 }
-
-function loadScriptAsync(src) {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = src;
-    s.onload = resolve;
-    s.onerror = reject;
-    document.head.appendChild(s);
-  });
-}
-
-(async function bootApp() {
-  try {
-    await loadScriptAsync(_fbBase + "app-compat.js");
-    await loadScriptAsync(_fbBase + "auth-compat.js");
-    await loadScriptAsync(_fbBase + "database-compat.js");
-    loadScriptAsync(_h + ["translate.", _g, "/translate_a/element.js?cb=googleTranslateElementInit"].join("")).catch(() => {});
-    initFirebaseMain();
-  } catch (e) {
-    alert("Network Error loading Firebase SDK: " + e.message);
-  }
-})();
 function checkUserRoles(email) {
   isMasterAdmin = (email === MASTER_ADMIN_EMAIL.toLowerCase());
   const roleGate = document.getElementById('roleGateBox');
@@ -532,7 +547,6 @@ function copyGroupEmail() {
     alert("Copied: " + portalConfig.groupEmail);
   });
 }
-
 async function triggerPlayBilling(sku, orderId) {
   const billingMethod = SAFE_URLS.billing;
 
@@ -568,11 +582,11 @@ async function triggerPlayBilling(sku, orderId) {
       await db.ref("orders/" + orderId).update({
         playPurchaseToken: String(purchaseToken),
         sku: String(sku),
-        status: "Payment Verified - Ready for QA"
+        status: "Payment Submitted - Verifying"
       });
 
       await paymentResponse.complete("success");
-      alert("Google Play Payment successful! Your receipt has been verified.");
+      alert("Google Play Payment submitted! Verification is in progress.");
       loadClientApps(false);
       return;
     } catch (err) {
@@ -646,6 +660,7 @@ function submitAppOrder() {
     buttonFlow: document.getElementById('optButtonFlow').value.trim() || "Standard flow",
     videoLink: safeUrl(document.getElementById('optVideoLink').value),
     manualLink: safeUrl(document.getElementById('optManualLink').value),
+    isPaid: false,
     status: "Pending Payment",
     receivedAt: nowStr,
     createdAtMs: Date.now()
@@ -676,7 +691,7 @@ function loadClientApps(notify) {
           <span class="status-pill">${o.status}</span>
         </div>
         <p style="font-size:11.5px;color:var(--mut);margin-top:4px">ID: ${o.packageId} &bull; ${o.testersCount} Testers &times; ${o.daysCount} Days ($${o.priceUsd})</p>
-        ${o.status === 'Pending Payment' ? `<button class="btn btn-warning btn-sm" style="margin-top:8px" onclick="triggerPlayBilling('${o.sku || 'starter_qa'}','${o.orderId}')">Complete Payment ($${o.priceUsd})</button>` : ''}
+        ${!o.isPaid && o.status === 'Pending Payment' ? `<button class="btn btn-warning btn-sm" style="margin-top:8px" onclick="triggerPlayBilling('${o.sku || 'starter_qa'}','${o.orderId}')">Complete Payment ($${o.priceUsd})</button>` : ''}
         ${o.adminFeedback ? `<div class="feedback-box"><strong>QA Report:</strong> ${o.adminFeedback}</div>` : ''}
       </div>
     `).join('');
@@ -719,7 +734,6 @@ function removeStaffAccount(key) {
   if (!confirm("Remove this staff member?")) return;
   db.ref("staff/" + key).remove().then(() => loadAdminStaffList());
 }
-
 function loadAdminOrders(notify) {
   db.ref("orders").once("value", snap => {
     cachedOrders = {};
@@ -730,11 +744,11 @@ function loadAdminOrders(notify) {
       const o = safeData(c.val());
       cachedOrders[c.key] = o;
       list.push(o);
-      if (o.status === 'Pending Payment') pendingCount++;
-      else paidTotal += Number(o.priceUsd || 0);
+      if (o.isPaid === true) paidTotal += Number(o.priceUsd || 0);
+      else pendingCount++;
     });
 
-    document.getElementById('adminRevenueBox').innerText = `Total Orders: ${list.length} | Paid Revenue: $${paidTotal}`;
+    document.getElementById('adminRevenueBox').innerText = `Total Orders: ${list.length} | Verified Revenue: $${paidTotal}`;
     const pBanner = document.getElementById('adminPendingBanner');
     if (pendingCount > 0) {
       pBanner.style.display = 'block';
@@ -755,7 +769,7 @@ function loadAdminOrders(notify) {
       <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <strong>${o.appName} ($${o.priceUsd})</strong>
-          <span class="status-pill">${o.status}</span>
+          <span class="status-pill">${o.status} ${o.isPaid ? '(PAID)' : ''}</span>
         </div>
         <p style="font-size:11px;color:var(--mut);margin-top:4px">Client: ${o.clientEmail} &bull; ${o.receivedAt || ''}</p>
         <p style="font-size:11px;color:#93c5fd">Pkg: ${o.packageId} | <a href="${o.testingLink}" target="_blank" style="color:var(--pri)">Open Link</a></p>
@@ -763,7 +777,7 @@ function loadAdminOrders(notify) {
         ${o.staffFeedback ? `<div class="staff-reply-box"><strong>Staff Report:</strong> ${o.staffFeedback}</div>` : ''}
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn btn-outline btn-sm" onclick="viewFullGuide('${o.orderId}')">1-10 Guide</button>
-          <button class="btn btn-success btn-sm" onclick="markOrderPaid('${o.orderId}')">Mark Active</button>
+          <button class="btn btn-success btn-sm" onclick="markOrderActive('${o.orderId}')">Start QA</button>
           <button class="btn btn-primary btn-sm" onclick="markOrderDone('${o.orderId}')">Complete</button>
         </div>
         <div style="display:flex;gap:6px;margin-top:8px">
@@ -780,7 +794,7 @@ function loadAdminOrders(notify) {
   });
 }
 
-function markOrderPaid(id) {
+function markOrderActive(id) {
   db.ref("orders/" + id).update({ status: "Active QA Testing" }).then(() => loadAdminOrders(false));
 }
 function markOrderDone(id) {
@@ -789,7 +803,7 @@ function markOrderDone(id) {
 function assignStaffToOrder(id) {
   const sKey = document.getElementById('selStf_' + id).value;
   if (!sKey) return alert("Select a staff member first!");
-  db.ref("orders/" + id + "/assignedStaff/" + sKey).set(true).then(() => alert("Staff assigned!"));
+  db.ref("orders/" + id + "/assignedStaffList/" + sKey).set(true).then(() => alert("Staff assigned!"));
 }
 function sendAdminFeedback(id) {
   const msg = document.getElementById('admFb_' + id).value.trim();
@@ -806,7 +820,7 @@ function loadStaffTasks(notify) {
     snap.forEach(c => {
       const o = safeData(c.val());
       cachedOrders[c.key] = o;
-      if (o.assignedStaff && o.assignedStaff[currentStaff.key] && o.status !== 'Completed') {
+      if (o.assignedStaffList && o.assignedStaffList[currentStaff.key] && o.status !== 'Completed') {
         tasks.push(o);
       }
     });
@@ -818,13 +832,13 @@ function loadStaffTasks(notify) {
 
     const today = new Date().toISOString().slice(0, 10);
     box.innerHTML = tasks.map(o => {
-      const checkins = (o.checkins && o.checkins[currentStaff.key]) ? Object.keys(o.checkins[currentStaff.key]).length : 0;
-      const doneToday = (o.checkins && o.checkins[currentStaff.key] && o.checkins[currentStaff.key][today]);
+      const logs = (o.dailyLogs && o.dailyLogs[currentStaff.key]) ? Object.keys(o.dailyLogs[currentStaff.key]).length : 0;
+      const doneToday = (o.dailyLogs && o.dailyLogs[currentStaff.key] && o.dailyLogs[currentStaff.key][today]);
       return `
         <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <strong>${o.appName}</strong>
-            <span class="status-pill">${checkins}/${o.daysCount} Days</span>
+            <span class="status-pill">${logs}/${o.daysCount} Days</span>
           </div>
           <p style="font-size:11.5px;color:var(--mut);margin-top:4px">Pkg: ${o.packageId}</p>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
@@ -846,10 +860,10 @@ function loadStaffTasks(notify) {
 function staffDailyCheckin(orderId) {
   if (!currentStaff) return;
   const today = new Date().toISOString().slice(0, 10);
-  db.ref(`orders/${orderId}/checkins/${currentStaff.key}/${today}`).set(true).then(() => {
+  db.ref(`orders/${orderId}/dailyLogs/${currentStaff.key}/${today}`).set(true).then(() => {
     alert("Daily check-in recorded for " + today);
     loadStaffTasks(false);
-  });
+  }).catch(e => alert("Check-in Error: " + e.message));
 }
 
 function sendStaffReply(orderId) {
