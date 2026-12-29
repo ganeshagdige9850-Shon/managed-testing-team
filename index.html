@@ -442,13 +442,22 @@ function initFirebaseMain() {
 }
 
 function signInWithGoogle() {
-  if (!auth) return alert("App is still loading, please wait 2 seconds.");
+  if (!auth) {
+    alert("App is still loading, please wait 2 seconds.");
+    return;
+  }
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  
   auth.signInWithPopup(provider).catch(e => {
-    alert("Login Error: " + e.code + " - " + e.message);
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/cancelled-popup-request' || e.code === 'auth/operation-not-supported-in-this-environment') {
+      auth.signInWithRedirect(provider);
+    } else {
+      alert("Login Error (" + e.code + "): " + e.message);
+    }
   });
 }
+ provider.setCustomParameters({ prompt: 's
 
 
 function fullLogoutAndClear() {
