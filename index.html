@@ -411,9 +411,7 @@ function signInWithGoogle() {
   if (!auth) return alert("App is still loading, please wait 2 seconds and tap again.");
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  auth.signInWithPopup(provider).catch(e => {
-    alert("Login Error: " + e.code + " - " + e.message);
-  });
+  auth.signInWithRedirect(provider);
 }
 
 function fullLogoutAndClear() {
