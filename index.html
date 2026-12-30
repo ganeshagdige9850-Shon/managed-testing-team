@@ -699,9 +699,15 @@ function loadClientApps(notify) {
 }
 
 function loadAdminStaffList() {
+  db.ref("staff").off("value");
   db.ref("staff").on("value", snap => {
     allStaffList = [];
-    snap.forEach(c => allStaffList.push(Object.assign({ key: c.key }, safeData(c.val()))));
+    snap.forEach(c => {
+      const val = c.val();
+      if (val && typeof val === "object") {
+        allStaffList.push(Object.assign({ key: c.key }, safeData(val)));
+      }
+    });
     const box = document.getElementById('adminStaffList');
     if (allStaffList.length === 0) {
       box.innerHTML = `<p style="color:var(--mut);font-size:12px">No staff added yet.</p>`;
@@ -709,7 +715,7 @@ function loadAdminStaffList() {
       box.innerHTML = allStaffList.map(s => `
         <div class="staff-row">
           <div>
-            <strong>${s.name}</strong><br>
+            <strong>${s.name || 'Staff'}</strong><br>
             <span style="color:var(--mut);font-size:11px">${s.email || s.gmail || ''}</span>
             ${s.whatsapp ? `<br><a href="https://wa.me{s.whatsapp}" target="_blank" style="color:#25D366;font-size:11px;text-decoration:none">WhatsApp: +${s.whatsapp}</a>` : ''}
           </div>
@@ -718,7 +724,7 @@ function loadAdminStaffList() {
       `).join('');
     }
     loadAdminOrders(false);
-  });
+  }, err => alert("Staff Load Error: " + err.message));
 }
 
 function createStaffAccount() {
@@ -737,11 +743,10 @@ function createStaffAccount() {
     document.getElementById('newStaffName').value = "";
     document.getElementById('newStaffEmail').value = "";
     if (waInput) waInput.value = "";
-    loadAdminStaffList();
-    setTimeout(() => loadAdminOrders(false), 500);
     alert("Staff added: " + name);
-  });
+  }).catch(err => alert("Staff Save Error: " + err.message));
 }
+
 
 
 function removeStaffAccount(key) {
@@ -794,17 +799,23 @@ function loadAdminOrders(notify) {
           <button class="btn btn-success btn-sm" onclick="markOrderActive('${o.orderId}')">Start QA</button>
           <button class="btn btn-primary btn-sm" onclick="markOrderDone('${o.orderId}')">Complete</button>
         </div>
-        <div style="display:flex;gap:6px;margin-top:8px">
-          <select id="selStf_${o.orderId}" style="padding:6px;font-size:12px"><option value="">Select Staff...</option>${staffOpts}</select>
-          <button class="btn btn-warning btn-sm" onclick="assignStaffToOrder('${o.orderId}')">+ Assign</button>
-        </div>
-        <div style="display:flex;gap:6px;margin-top:8px">
-          <input id="admFb_${o.orderId}" placeholder="Feedback to client..." value="${o.adminFeedback || ''}" style="padding:6px;font-size:12px">
-          <button class="btn btn-primary btn-sm" onclick="sendAdminFeedback('${o.orderId}')">Send</button>
-        </div>
+              <div style="margin-top:8px;font-size:11px;color:#34d399">
+        <strong>Assigned Staff:</strong> ${o.assignedStaffList ? Object.keys(o.assignedStaffList).map(k => {
+          const st = allStaffList.find(x => x.key === k);
+          return st ? st.name : k.replace(/_/g, '.');
+        }).join(', ') : 'None yet'}
       </div>
-    `).join('');
-    if (notify) alert("Orders updated!");
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <select id="selStf_${o.orderId}" style="padding:6px;font-size:12px"><option value="">Select Staff...</option>${staffOpts}</select>
+        <button class="btn btn-warning btn-sm" onclick="assignStaffToOrder('${o.orderId}')">+ Assign</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <input id="admFb_${o.orderId}" placeholder="Feedback to client..." value="${o.adminFeedback || ''}" style="padding:6px;font-size:12px">
+        <button class="btn btn-primary btn-sm" onclick="sendAdminFeedback('${o.orderId}')">Send</button>
+      </div>
+    </div>
+  `).join('');
+  if (notify) alert("Orders updated!");
   });
 }
 
@@ -817,8 +828,12 @@ function markOrderDone(id) {
 function assignStaffToOrder(id) {
   const sKey = document.getElementById('selStf_' + id).value;
   if (!sKey) return alert("Select a staff member first!");
-  db.ref("orders/" + id + "/assignedStaffList/" + sKey).set(true).then(() => alert("Staff assigned!"));
+  db.ref("orders/" + id + "/assignedStaffList/" + sKey).set(true).then(() => {
+    alert("Staff assigned!");
+    loadAdminOrders(false);
+  }).catch(err => alert("Assign Error: " + err.message));
 }
+
 function sendAdminFeedback(id) {
   const msg = document.getElementById('admFb_' + id).value.trim();
   db.ref("orders/" + id).update({ adminFeedback: msg }).then(() => alert("Feedback sent to client!"));
