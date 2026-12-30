@@ -287,6 +287,8 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
     <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
       <input type="text" id="newStaffName" placeholder="Staff Name (e.g. Ganesh)" style="flex:1">
       <input type="email" id="newStaffEmail" placeholder="Staff Gmail ID (e.g. name@gmail.com)" style="flex:1.5">
+                <input type="tel" id="newStaffWhatsapp" placeholder="WhatsApp Number (e.g. 919876543210)" style="flex:1.2">
+                
     </div>
     <button class="btn btn-primary btn-sm" onclick="createStaffAccount()">+ Add Staff</button>
     <div id="adminStaffList" style="margin-top:10px"></div>
@@ -706,7 +708,12 @@ function loadAdminStaffList() {
     }
     box.innerHTML = allStaffList.map(s => `
       <div class="staff-row">
-        <div><strong>${s.name}</strong><br><span style="color:var(--mut);font-size:11px">${s.email}</span></div>
+        <div>
+          <strong>${s.name}</strong><br>
+          <span style="color:var(--mut);font-size:11px">${s.email || s.gmail || ''}</span>
+          ${s.whatsapp ? `<br><a href="https://wa.me{s.whatsapp}" target="_blank" style="color:#25D366;font-size:11px;text-decoration:none">WhatsApp: +${s.whatsapp}</a>` : ''}
+          
+        </div>
         <button class="btn btn-danger btn-sm" onclick="removeStaffAccount('${s.key}')">Remove</button>
       </div>
     `).join('');
@@ -716,15 +723,25 @@ function loadAdminStaffList() {
 function createStaffAccount() {
   const name = document.getElementById('newStaffName').value.trim();
   const email = document.getElementById('newStaffEmail').value.trim().toLowerCase();
+  const waInput = document.getElementById('newStaffWhatsapp');
+  const whatsapp = waInput ? waInput.value.trim().replace(/\D/g, '') : '';
   if (!name || !email) return alert("Enter staff name and Gmail!");
   const key = emailToKey(email);
-  db.ref("staff/" + key).set({ name: name, email: email, active: true }).then(() => {
+  db.ref("staff/" + key).set({
+    name: name,
+    email: email,
+    whatsapp: whatsapp,
+    active: true
+  }).then(() => {
     document.getElementById('newStaffName').value = "";
     document.getElementById('newStaffEmail').value = "";
+    if (waInput) waInput.value = "";
     loadAdminStaffList();
+    setTimeout(() => loadAdminOrders(false), 500);
     alert("Staff added: " + name);
   });
 }
+
 
 function removeStaffAccount(key) {
   if (!confirm("Remove this staff member?")) return;
