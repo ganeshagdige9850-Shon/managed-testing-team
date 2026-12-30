@@ -441,14 +441,14 @@ function initFirebaseMain() {
 }
 
 function signInWithGoogle() {
-  alert("1. Button clicked! Auth ready: " + Boolean(auth));
-  if (!auth) return;
+  if (!auth) return alert("App is still loading, please wait 2 seconds.");
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  auth.signInWithPopup(provider)
-    .then(res => alert("2. Login Success: " + res.user.email))
-    .catch(e => alert("3. Firebase Error: " + e.code + " - " + e.message));
+  auth.signInWithPopup(provider).catch(e => {
+    alert("Login Error: " + e.code + " - " + e.message);
+  });
 }
+
 
 function fullLogoutAndClear() {
   if (auth) auth.signOut().then(() => location.reload());
