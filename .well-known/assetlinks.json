@@ -1,1 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.ganesh.managedtesting",
+        "sha256_cert_fingerprints": ["8C:2C:CF:16:CC:CD:3A:14:22:68:94:7A:27:97:87:9E:30:61:B3:B3:AC:A6:1D:31:B5:3B:82:D3:CB:86:00:DA"]
+      }
+    }]
 
