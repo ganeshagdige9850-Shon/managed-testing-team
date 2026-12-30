@@ -441,20 +441,13 @@ function initFirebaseMain() {
 }
 
 function signInWithGoogle() {
-  if (!auth) {
-    alert("App is still loading, please wait 2 seconds.");
-    return;
-  }
+  alert("1. Button clicked! Auth ready: " + Boolean(auth));
+  if (!auth) return;
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  
-  auth.signInWithPopup(provider).catch(e => {
-    if (e.code === 'auth/popup-blocked' || e.code === 'auth/cancelled-popup-request' || e.code === 'auth/operation-not-supported-in-this-environment') {
-      auth.signInWithRedirect(provider);
-    } else {
-      alert("Login Error (" + e.code + "): " + e.message);
-    }
-  });
+  auth.signInWithPopup(provider)
+    .then(res => alert("2. Login Success: " + res.user.email))
+    .catch(e => alert("3. Firebase Error: " + e.code + " - " + e.message));
 }
 
 function fullLogoutAndClear() {
