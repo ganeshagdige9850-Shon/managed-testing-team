@@ -190,7 +190,8 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
     <div class="form-group">
       <label class="form-label">Play Console Package ID <span class="req-badge">* For Play App</span></label>
       <div class="help-tip">Enter exact Play Console Package ID (e.g. <code>com.company.app</code>). Leave blank for websites.</div>
-      <input type="text" id="inpPkgId" placeholder="e.g. com.company.app">
+      <input type="text" id="inpPkgId" placeholder="com.company.app">
+      
     </div>
     <div class="form-group">
       <label class="form-label">Confirm Package ID</label>
@@ -698,25 +699,25 @@ function loadClientApps(notify) {
 }
 
 function loadAdminStaffList() {
-  db.ref("staff").once("value", snap => {
+  db.ref("staff").on("value", snap => {
     allStaffList = [];
     snap.forEach(c => allStaffList.push(Object.assign({ key: c.key }, safeData(c.val()))));
     const box = document.getElementById('adminStaffList');
     if (allStaffList.length === 0) {
       box.innerHTML = `<p style="color:var(--mut);font-size:12px">No staff added yet.</p>`;
-      return;
-    }
-    box.innerHTML = allStaffList.map(s => `
-      <div class="staff-row">
-        <div>
-          <strong>${s.name}</strong><br>
-          <span style="color:var(--mut);font-size:11px">${s.email || s.gmail || ''}</span>
-          ${s.whatsapp ? `<br><a href="https://wa.me{s.whatsapp}" target="_blank" style="color:#25D366;font-size:11px;text-decoration:none">WhatsApp: +${s.whatsapp}</a>` : ''}
-          
+    } else {
+      box.innerHTML = allStaffList.map(s => `
+        <div class="staff-row">
+          <div>
+            <strong>${s.name}</strong><br>
+            <span style="color:var(--mut);font-size:11px">${s.email || s.gmail || ''}</span>
+            ${s.whatsapp ? `<br><a href="https://wa.me{s.whatsapp}" target="_blank" style="color:#25D366;font-size:11px;text-decoration:none">WhatsApp: +${s.whatsapp}</a>` : ''}
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="removeStaffAccount('${s.key}')">Remove</button>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="removeStaffAccount('${s.key}')">Remove</button>
-      </div>
-    `).join('');
+      `).join('');
+    }
+    loadAdminOrders(false);
   });
 }
 
