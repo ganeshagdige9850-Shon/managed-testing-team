@@ -677,13 +677,29 @@ function loadClientApps(notify) {
 
   db.ref("orders").orderByChild("clientUid").equalTo(currentUser.uid).once("value", snap => {
     const items = [];
-    snap.forEach(c => items.push(safeData(c.val())));
+    const fourDaysMs = 4 * 24 * 60 * 60 * 1000;
+    snap.forEach(c => {
+      const o = safeData(c.val());
+      if (o.status === 'Completed' && o.completedAt && (Date.now() - o.completedAt > fourDaysMs)) {
+        db.ref("orders/" + c.key).remove();
+        return;
+      }
+      items.push(o);
+    });
     if (items.length === 0) {
       list.innerHTML = `<p style="color:var(--mut);font-size:13px;text-align:center;padding:15px 0">No projects submitted yet.</p>`;
       return;
     }
     items.reverse();
-    list.innerHTML = items.map(o => `
+    list.innerHTML = items.map(o => {
+      const photosHtml = o.screenshots ? Object.values(o.screenshots).map(p => `
+        <div style="display:inline-block;margin:4px;text-align:center">
+          <a href="${p.url}" target="_blank"><img src="${p.url}" style="width:65px;height:65px;object-fit:cover;border-radius:6px;border:1px solid var(--brd)"></a>
+          <div style="font-size:9px;color:var(--mut)">${p.by}</div>
+        </div>
+      `).join('') : '';
+
+      return `
       <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <strong>${o.appName}</strong>
@@ -692,11 +708,49 @@ function loadClientApps(notify) {
         <p style="font-size:11.5px;color:var(--mut);margin-top:4px">ID: ${o.packageId} &bull; ${o.testersCount} Testers &times; ${o.daysCount} Days ($${o.priceUsd})</p>
         ${!o.isPaid && o.status === 'Pending Payment' ? `<button class="btn btn-warning btn-sm" style="margin-top:8px" onclick="triggerPlayBilling('${o.sku || 'starter_qa'}','${o.orderId}')">Complete Payment ($${o.priceUsd})</button>` : ''}
         ${o.adminFeedback ? `<div class="feedback-box"><strong>QA Report:</strong> ${o.adminFeedback}</div>` : ''}
+        <div style="margin-top:8px;padding:6px;background:rgba(0,0,0,0.2);border-radius:6px">
+          <div style="font-size:11px;color:#93c5fd;margin-bottom:4px">📷 Testing Screenshots (${o.screenshots ? Object.keys(o.screenshots).length : 0}):</div>
+          <div>${photosHtml || '<span style="font-size:10px;color:var(--mut)">No screenshots shared yet</span>'}</div>
+          <label class="btn btn-outline btn-sm" style="margin-top:4px;display:inline-block;cursor:pointer">
+            + Upload Screenshot
+            <input type="file" accept="image/*" style="display:none" onchange="uploadOrderPhoto('${o.orderId}', 'Client', this)">
+          </label>
+        </div>
       </div>
-    `).join('');
+    `}).join('');
     if (notify) alert("Projects refreshed!");
   });
 }
+
+function uploadOrderPhoto(orderId, senderRole, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 700;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressedData = canvas.toDataURL('image/jpeg', 0.65);
+      db.ref("orders/" + orderId + "/screenshots").push({
+        url: compressedData,
+        by: senderRole,
+        time: Date.now()
+      }).then(() => {
+        alert("Screenshot uploaded!");
+        if (senderRole === 'Admin') loadAdminOrders(false);
+        else loadClientApps(false);
+      });
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 
 function loadAdminStaffList() {
   db.ref("staff").off("value");
@@ -757,26 +811,32 @@ function loadAdminOrders(notify) {
   db.ref("orders").once("value", snap => {
     cachedOrders = {};
     const list = [];
-    let paidTotal = 0, pendingCount = 0;
+    let paidTotal = 0, pendingCount = 0, unassignedCount = 0;
+    const fourDaysMs = 4 * 24 * 60 * 60 * 1000;
 
     snap.forEach(c => {
       const o = safeData(c.val());
+      if (o.status === 'Completed' && o.completedAt && (Date.now() - o.completedAt > fourDaysMs)) {
+        db.ref("orders/" + c.key).remove();
+        return;
+      }
       cachedOrders[c.key] = o;
       list.push(o);
-      if (o.isPaid === true) paidTotal += Number(o.priceUsd || 0);
+      if (o.isPaid) paidTotal += Number(o.priceUsd || 0);
       else pendingCount++;
+      if (!o.assignedStaffList || Object.keys(o.assignedStaffList).length === 0) {
+        unassignedCount++;
+      }
     });
 
-    document.getElementById('adminRevenueBox').innerText = `Total Orders: ${list.length} | Verified Revenue: $${paidTotal}`;
-    const pBanner = document.getElementById('adminPendingBanner');
-    if (pendingCount > 0) {
-      pBanner.style.display = 'block';
-      pBanner.innerText = `Alert: ${pendingCount} order(s) awaiting payment verification!`;
-    } else {
-      pBanner.style.display = 'none';
+    list.reverse();
+    document.getElementById('adminStats').innerHTML = `Total Orders: ${list.length} | Paid Revenue: $${paidTotal}`;
+    const alertBox = document.getElementById('adminPendingAlert');
+    if (alertBox) {
+      alertBox.style.display = (pendingCount > 0 || unassignedCount > 0) ? 'block' : 'none';
+      alertBox.innerHTML = `⚠️ Pending Payment: ${pendingCount} | 📋 काम वाटप बाकी (Unassigned): ${unassignedCount} order(s)`;
     }
 
-    list.reverse();
     const box = document.getElementById('adminOrdersList');
     if (list.length === 0) {
       box.innerHTML = `<p style="color:var(--mut);font-size:12px">No orders yet.</p>`;
@@ -784,38 +844,56 @@ function loadAdminOrders(notify) {
     }
 
     const staffOpts = allStaffList.map(s => `<option value="${s.key}">${s.name}</option>`).join('');
-    box.innerHTML = list.map(o => `
+    box.innerHTML = list.map(o => {
+      const photosHtml = o.screenshots ? Object.values(o.screenshots).map(p => `
+        <div style="display:inline-block;margin:4px;text-align:center">
+          <a href="${p.url}" target="_blank"><img src="${p.url}" style="width:65px;height:65px;object-fit:cover;border-radius:6px;border:1px solid var(--brd)"></a>
+          <div style="font-size:9px;color:var(--mut)">${p.by}</div>
+        </div>
+      `).join('') : '';
+
+      return `
       <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong>${o.appName} ($${o.priceUsd})</strong>
+          <strong>${o.appName} ($${o.priceUsd || 0})</strong>
           <span class="status-pill">${o.status} ${o.isPaid ? '(PAID)' : ''}</span>
         </div>
         <p style="font-size:11px;color:var(--mut);margin-top:4px">Client: ${o.clientEmail} &bull; ${o.receivedAt || ''}</p>
-        <p style="font-size:11px;color:#93c5fd">Pkg: ${o.packageId} | <a href="${o.testingLink}" target="_blank" style="color:var(--pri)">Open Link</a></p>
-        ${o.playPurchaseToken ? `<p style="font-size:10.5px;color:var(--suc);word-break:break-all">Token: ${o.playPurchaseToken}</p>` : ''}
+        <p style="font-size:10.5px;color:#93c5fd">Pkg: ${o.packageId} | <a href="${o.testingLink}" target="_blank" style="color:var(--pri)">Open Link</a></p>
+        ${o.playPurchaseToken ? `<p style="font-size:10px;color:var(--suc);word-break:break-all">Token: ${o.playPurchaseToken}</p>` : ''}
         ${o.staffFeedback ? `<div class="staff-reply-box"><strong>Staff Report:</strong> ${o.staffFeedback}</div>` : ''}
+        
+        <div style="margin-top:8px;padding:6px;background:rgba(0,0,0,0.2);border-radius:6px">
+          <div style="font-size:11px;color:#93c5fd;margin-bottom:4px">📷 Screenshots (${o.screenshots ? Object.keys(o.screenshots).length : 0}):</div>
+          <div>${photosHtml || '<span style="font-size:10px;color:var(--mut)">No photos yet</span>'}</div>
+          <label class="btn btn-outline btn-sm" style="margin-top:4px;display:inline-block;cursor:pointer">
+            + Send Photo to Client
+            <input type="file" accept="image/*" style="display:none" onchange="uploadOrderPhoto('${o.orderId}', 'Admin', this)">
+          </label>
+        </div>
+
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn btn-outline btn-sm" onclick="viewFullGuide('${o.orderId}')">1-10 Guide</button>
           <button class="btn btn-success btn-sm" onclick="markOrderActive('${o.orderId}')">Start QA</button>
           <button class="btn btn-primary btn-sm" onclick="markOrderDone('${o.orderId}')">Complete</button>
         </div>
-              <div style="margin-top:8px;font-size:11px;color:#34d399">
-        <strong>Assigned Staff:</strong> ${o.assignedStaffList ? Object.keys(o.assignedStaffList).map(k => {
-          const st = allStaffList.find(x => x.key === k);
-          return st ? st.name : k.replace(/_/g, '.');
-        }).join(', ') : 'None yet'}
+        <div style="margin-top:8px;font-size:11px;color:#34d399">
+          <strong>Assigned Staff:</strong> ${o.assignedStaffList ? Object.keys(o.assignedStaffList).map(k => {
+            const st = allStaffList.find(x => x.key === k);
+            return st ? st.name : k.replace(/_/g, '.');
+          }).join(', ') : 'None yet'}
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <select id="selStf_${o.orderId}" style="padding:6px;font-size:12px"><option value="">Select Staff...</option>${staffOpts}</select>
+          <button class="btn btn-warning btn-sm" onclick="assignStaffToOrder('${o.orderId}')">+ Assign</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input id="admFb_${o.orderId}" placeholder="Feedback to client..." value="${o.adminFeedback || ''}" style="padding:6px;font-size:12px">
+          <button class="btn btn-primary btn-sm" onclick="sendAdminFeedback('${o.orderId}')">Send</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px;margin-top:6px">
-        <select id="selStf_${o.orderId}" style="padding:6px;font-size:12px"><option value="">Select Staff...</option>${staffOpts}</select>
-        <button class="btn btn-warning btn-sm" onclick="assignStaffToOrder('${o.orderId}')">+ Assign</button>
-      </div>
-      <div style="display:flex;gap:6px;margin-top:8px">
-        <input id="admFb_${o.orderId}" placeholder="Feedback to client..." value="${o.adminFeedback || ''}" style="padding:6px;font-size:12px">
-        <button class="btn btn-primary btn-sm" onclick="sendAdminFeedback('${o.orderId}')">Send</button>
-      </div>
-    </div>
-  `).join('');
-  if (notify) alert("Orders updated!");
+    `}).join('');
+    if (notify) alert("Orders updated!");
   });
 }
 
@@ -823,8 +901,13 @@ function markOrderActive(id) {
   db.ref("orders/" + id).update({ status: "Active QA Testing" }).then(() => loadAdminOrders(false));
 }
 function markOrderDone(id) {
-  db.ref("orders/" + id).update({ status: "Completed" }).then(() => loadAdminOrders(false));
+  db.ref("orders/" + id).update({ status: "Completed", completedAt: Date.now() }).then(() => {
+    alert("Marked Completed! Data & photos will auto-delete after 4 days.");
+    loadAdminOrders(false);
+  });
 }
+
+      
 function assignStaffToOrder(id) {
   const sKey = document.getElementById('selStf_' + id).value;
   if (!sKey) return alert("Select a staff member first!");
