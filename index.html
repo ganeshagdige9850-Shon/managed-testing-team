@@ -607,6 +607,8 @@ async function loadClientApps(notify) {
       </div>
       <p style="font-size:11.5px;color:var(--mut);margin-top:4px">${o.testersCount || 15} Testers &times; ${o.daysCount || 14} Days ($${o.priceUsd || o.price || 12})</p>
       ${!o.isPaid && o.status === 'Pending Payment' ? `<button class="btn btn-warning btn-sm" style="margin-top:8px" onclick="triggerPlayBilling('${o.sku || 'starter_qa'}','${o._key}')">Complete Payment ($${o.priceUsd || 12})</button>` : ''}
+              ${o.isPaid ? `<div style="margin-top:8px;padding:8px;background:rgba(16,185,129,0.12);border:1px solid var(--suc);border-radius:8px;font-size:11.5px"><strong>✅ Tester Google Group Email:</strong><br><code style="color:#93c5fd">managedtesting-tester@googlegroups.com</code> <button class="btn btn-outline btn-sm" style="margin-left:6px" onclick="navigator.clipboard.writeText('managedtesting-tester@googlegroups.com');alert('Copied!')">Copy</button></div>` : ''}
+              
       ${o.adminFeedback ? `<div class="feedback-box"><strong>QA Report:</strong> ${o.adminFeedback}</div>` : ''}
       <div style="margin-top:8px;padding:6px;background:rgba(0,0,0,0.2);border-radius:6px">
         <div style="font-size:11px;color:#93c5fd;margin-bottom:4px">📷 Testing Screenshots (${o.screenshots ? Object.keys(o.screenshots).length : 0}):</div>
