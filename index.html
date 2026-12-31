@@ -61,7 +61,7 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
 <header>
 <div class="brand"><img src="/launchericon-192x192.png" alt="Logo" onerror="this.style.display='none'"><div><h1>Managed Testing Team</h1><span>REAL TESTERS</span></div></div>
 <div class="header-right">
-  <div id="google_translate_element"></div>
+  
   <button id="btnHeaderLogout" class="btn btn-outline btn-sm" style="display:none" onclick="fullLogoutAndClear()">Logout</button>
 </div>
 </header>
@@ -336,18 +336,7 @@ const SAFE_URLS = {
 };
 
 function openSafeLink(type) {
-  const target = (type === 'group' && portalConfig && portalConfig.groupUrl)
-    ? portalConfig.groupUrl
-    : (type === 'play' && portalConfig && portalConfig.playStoreUrl)
-      ? portalConfig.playStoreUrl
-      : SAFE_URLS[type];
-  window.open(target, "_blank", "noopener,noreferrer");
-}
-
-function googleTranslateElementInit() {
-  new google.translate.TranslateElement({
-    pageLanguage: 'en'
-  }, 'google_translate_element');
+  window.open(SAFE_URLS[type], "_blank", "noopener,noreferrer");
 }
 
 function loadScriptAsync(src) {
@@ -365,7 +354,7 @@ function loadScriptAsync(src) {
     await loadScriptAsync(_fbBase + "app-compat.js");
     await loadScriptAsync(_fbBase + "auth-compat.js");
     await loadScriptAsync(_fbBase + "database-compat.js");
-    loadScriptAsync(_h + ["translate.", _g, "/translate_a/element.js?cb=googleTranslateElementInit"].join("")).catch(() => {});
+    
     initFirebaseMain();
   } catch (e) {
     alert("Network Error loading Firebase SDK: " + e.message);
