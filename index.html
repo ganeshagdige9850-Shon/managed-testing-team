@@ -7,13 +7,7 @@
 <link rel="manifest" href="/mtt_manifest.json">
 <meta name="theme-color" content="#0f172a">
 <link rel="apple-touch-icon" href="/launchericon-192x192.png">
-<script>
-window.onerror = (msg, src, line) => alert("JS Error (Line " + line + "): " + msg);
-window.onunhandledrejection = (e) => {
-  const m = e.reason && e.reason.message ? e.reason.message : String(e.reason || "");
-  if (m && !m.includes("popup")) alert("Notice: " + m);
-};
-</script>
+
 <style>
 :root{--bg:#0b0f19;--card:#131b2e;--inp:#1e293b;--pri:#38bdf8;--suc:#10b981;--war:#f59e0b;--dan:#ef4444;--txt:#f8fafc;--mut:#94a3b8;--brd:#2d3748}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
