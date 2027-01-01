@@ -128,6 +128,9 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
 
   <div class="card" style="border-color:var(--pri);text-align:center;padding:14px">
     <p style="font-size:11.5px;color:var(--mut);margin-bottom:10px">Read our <a href="javascript:void(0)" onclick="document.getElementById('privacyModal').style.display='block'" style="color:var(--pri)">Privacy Policy &amp; Terms</a></p>
+        <div id="homeStaffSummaryBox" style="display:none;background:var(--inp);border:1px solid var(--pri);border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;text-align:center;color:#e2e8f0"></div>
+    <div id="homeAdminSummaryBox" style="display:none;background:var(--inp);border:1px solid var(--war);border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;text-align:center;color:#e2e8f0"></div>
+    
     <div id="roleGateBox" style="display:none;gap:8px;border-top:1px solid var(--brd);padding-top:12px;margin-bottom:10px">
       <button id="btnOpenStaffDash" class="btn btn-outline btn-sm" style="flex:1;display:none" onclick="openStaffPortalDirect()">Staff Portal</button>
       <button id="btnOpenAdminDash" class="btn btn-outline btn-sm" style="flex:1;display:none" onclick="openAdminPortalDirect()">Manager Admin</button>
@@ -377,14 +380,17 @@ function checkUserRoles(email) {
   const btnStaff = document.getElementById('btnOpenStaffDash');
 
   btnAdmin.style.display = isMasterAdmin ? 'inline-flex' : 'none';
-  if (isMasterAdmin) roleGate.style.display = 'flex';
-
+  if (isMasterAdmin) roleGate.style.display = 'flex')
+    if (isMasterAdmin) loadAdminOrders(false);
+    
   const key = emailToKey(email);
   db.ref("staff/" + key).once("value", snap => {
     if (snap.exists() && snap.val().active !== false) {
       currentStaff = Object.assign({ key: key }, snap.val());
       btnStaff.style.display = 'inline-flex';
       roleGate.style.display = 'flex';
+            loadStaffTasks(false);
+            
     } else {
       currentStaff = null;
       btnStaff.style.display = 'none';
@@ -747,6 +753,16 @@ async function loadAdminOrders(notify) {
       unassignedCount++;
     }
   });
+  const todayStr = new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
+  let todayNewCount = 0;
+  list.forEach(o => {
+    if (o.receivedAt && o.receivedAt.startsWith(todayStr)) todayNewCount++;
+  });
+  const hAdmBox = document.getElementById('homeAdminSummaryBox');
+  if (hAdmBox) {
+    hAdmBox.style.display = 'block';
+    hAdmBox.innerHTML = `🆕 <strong>आजचे नवीन ऑर्डर्स:</strong> <span style="color:var(--suc);font-weight:700">${todayNewCount}</span> &nbsp;|&nbsp; ⚠️ <strong>पेमेंट बाकी:</strong> ${pendingCount} &nbsp;|&nbsp; 📋 <strong>वाटप बाकी:</strong> <span style="color:var(--war);font-weight:700">${unassignedCount}</span>`;
+  }
 
   document.getElementById('adminRevenueBox').innerText = `Total Orders: ${list.length} | Verified Revenue: $${paidTotal}`;
   const pBanner = document.getElementById('adminPendingBanner');
@@ -901,10 +917,15 @@ async function loadStaffTasks(notify) {
     }
   });
 
+    const summaryHtml = `📊 <strong>Total Tasks:</strong> ${totalAssigned} &nbsp;|&nbsp; 🚀 <strong>Active:</strong> ${tasks.length} &nbsp;|&nbsp; ⏳ <strong>Pending Today:</strong> <span style="color:var(--war);font-weight:700">${pendingTodayCount}</span> &nbsp;|&nbsp; ✅ <strong>Completed:</strong> ${completedCount}`;
   const sBox = document.getElementById('staffSummaryBox');
-  if (sBox) {
-    sBox.innerHTML = `📊 <strong>एकूण काम:</strong> ${totalAssigned} &nbsp;|&nbsp; 🚀 <strong>सध्या चालू:</strong> ${tasks.length} &nbsp;|&nbsp; ⏳ <strong>आजचे बाकी:</strong> <span style="color:var(--war);font-weight:700">${pendingTodayCount}</span> &nbsp;|&nbsp; ✅ <strong>पूर्ण:</strong> ${completedCount}`;
+  if (sBox) sBox.innerHTML = summaryHtml;
+  const hBox = document.getElementById('homeStaffSummaryBox');
+  if (hBox) {
+    hBox.style.display = 'block';
+    hBox.innerHTML = summaryHtml;
   }
+
 
   if (tasks.length === 0) {
     box.innerHTML = `<p style="color:var(--mut);font-size:13px;text-align:center;padding:15px 0">No active tasks assigned yet.</p>`;
