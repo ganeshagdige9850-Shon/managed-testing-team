@@ -109,7 +109,15 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
       </div>
     </div>
   </div>
-
+  <div class="card" style="border-color:var(--suc)">
+    <div class="card-title">
+      <span>Community Testing Tasks</span>
+      <span class="status-pill">Open for Group</span>
+    </div>
+    <p style="font-size:12px;color:var(--mut);margin-bottom:8px">Joined our Google Group? Help test these admin-approved apps below:</p>
+    <div id="publicCommunityTasks"><p style="color:var(--mut);font-size:12px">Loading open tasks...</p></div>
+  </div>
+  
   <div class="card">
     <div class="card-title">
       <span>My Submitted Projects</span>
@@ -622,6 +630,27 @@ async function loadClientApps(notify) {
   `}).join('');
   if (notify) alert("Projects refreshed!");
 }
+async function loadPublicCommunityTasks() {
+  const box = document.getElementById('publicCommunityTasks');
+  if (!box) return;
+  const all = await fetchAllMergedOrders();
+  const shared = all.filter(o => o.isPublicShared === true && o.status !== 'Completed');
+  if (shared.length === 0) {
+    box.innerHTML = `<p style="color:var(--mut);font-size:12px">No open community tasks right now.</p>`;
+    return;
+  }
+  shared.reverse();
+  box.innerHTML = shared.map(o => `
+    <div style="background:var(--inp);border:1px solid var(--brd);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div>
+        <strong style="font-size:13px">${o.appName || o.name || 'App'}</strong>
+        <div style="font-size:11px;color:var(--mut)">${o.testersCount || 15} Testers &bull; ${o.daysCount || 14} Days</div>
+      </div>
+      <a href="${o.testingLink || '#'}" target="_blank" class="btn btn-success btn-sm">Test App</a>
+    </div>
+  `).join('');
+}
+
 
 function loadAdminStaffList() {
   db.ref("staff").off("value");
@@ -730,6 +759,7 @@ async function loadAdminOrders(notify) {
         <button class="btn btn-success btn-sm" onclick="markOrderActive('${o._key}', '${o._path}')">Start QA</button>
         <button class="btn btn-primary btn-sm" onclick="markOrderDone('${o._key}', '${o._path}')">Complete</button>
         <button class="btn btn-danger btn-sm" onclick="deleteOrderRecord('${o._key}', '${o._path}')">Delete</button>
+            <button class="btn ${o.isPublicShared ? 'btn-warning' : 'btn-outline'} btn-sm" onclick="togglePublicShare('${o._key}', '${o._path}', ${!o.isPublicShared})">${o.isPublicShared ? '🔒 Hide from Group' : '📢 Publish to Group'}</button>        
       </div>
       <div style="margin-top:8px;font-size:11px;color:#34d399">
         <strong>Assigned Staff:</strong> ${o.assignedStaffList ? Object.keys(o.assignedStaffList).map(k => {
