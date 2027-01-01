@@ -1,16 +1,12 @@
-[
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "com.ganesh.managedtesting",
-      "sha256_cert_fingerprints": [
-        "B8:CC:94:03:C8:60:52:26:09:5E:E9:87:33:A6:7B:55:1C:9B:FC:C4:BB:3F:B0:08:3A:66:7B:85:EF:3A:26:01"
-      ]
-    }
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.ganesh.managedtesting",
+    "sha256_cert_fingerprints": [
+      "FF:1E:13:FB:12:6B:58:08:13:8A:10:C8:EF:D4:FF:14:A9:F1:D1:4A:15:36:6A:F2:F6:B1:2D:D3:87:2C:B5:44"
+    ]
   }
-]
+}]
 
 
