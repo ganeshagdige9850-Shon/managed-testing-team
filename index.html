@@ -329,12 +329,18 @@ function initFirebaseMain() {
       loadPortalLinks();
       checkUserRoles(email);
       switchTab('viewHome');
+            document.getElementById('viewAuth').style.display = 'none';
+      document.getElementById('viewHome').style.display = 'block';
+      
     } else {
       currentStaff = null;
       isMasterAdmin = false;
       document.getElementById('btnHeaderLogout').style.display = 'none';
       document.getElementById('bottomNav').style.display = 'none';
       switchTab('viewAuth');
+            document.getElementById('viewHome').style.display = 'none';
+      document.getElementById('viewAuth').style.display = 'block';
+      
     }
   });
 }
