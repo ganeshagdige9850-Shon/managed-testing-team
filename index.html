@@ -340,11 +340,18 @@ function initFirebaseMain() {
 }
 
 function signInWithGoogle() {
-  if (!firebase.apps.length) return alert("Firebase not started yet. Please wait 2 seconds.");
+  if (!firebase.apps.length) return alert("Loading, please wait 2 seconds...");
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  firebase.auth().signInWithRedirect(provider);
+  firebase.auth().signInWithPopup(provider).catch(err => {
+    if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment' || err.code === 'auth/unauthorized-domain') {
+      firebase.auth().signInWithRedirect(provider);
+    } else if (err.code !== 'auth/cancelled-popup-request') {
+      alert("Login Notice: " + err.message);
+    }
+  });
 }
+
 
 
 function fullLogoutAndClear() {
