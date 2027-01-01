@@ -270,9 +270,7 @@ function loadScriptAsync(src) {
     alert("Network Error loading Firebase SDK: " + e.message);
   }
 })();
-</script>
 
-<script>
 let auth, db;
 const MASTER_ADMIN_EMAIL = "managedtesting.team@gmail.com";
 
@@ -883,6 +881,18 @@ async function loadStaffTasks(notify) {
           <strong>${o.appName || o.name || 'Project'}</strong>
           <span class="status-pill">${logs}/${o.daysCount || 14} Days</span>
         </div>
+                <div style="background:rgba(0,0,0,0.25);padding:8px;border-radius:8px;margin-top:8px;font-size:11.5px;line-height:1.5;color:#e2e8f0">
+          <div><strong style="color:var(--pri)">1. Purpose:</strong> ${o.purpose || 'N/A'}</div>
+          <div><strong style="color:var(--pri)">2. Users:</strong> ${o.targetUsers || 'N/A'}</div>
+          <div><strong style="color:var(--pri)">3. Steps:</strong> ${o.testingSteps || 'N/A'}</div>
+          <div><strong style="color:var(--pri)">4. Login:</strong> ${o.demoLogin || 'N/A'} | <strong style="color:var(--pri)">5. OTP:</strong> ${o.testOtp || 'N/A'}</div>
+          <div><strong style="color:var(--pri)">6. Emails:</strong> ${o.testEmails || 'N/A'}</div>
+          <div><strong style="color:var(--pri)">7. Notes:</strong> ${o.techNotes || 'N/A'}</div>
+          <div><strong style="color:var(--pri)">8. Flow:</strong> ${o.buttonFlow || 'N/A'}</div>
+          ${o.videoLink ? `<div><strong style="color:var(--pri)">9. Video:</strong> <a href="${o.videoLink}" target="_blank" style="color:#38bdf8">Open Video</a></div>` : ''}
+          ${o.manualLink ? `<div><strong style="color:var(--pri)">10. Manual:</strong> <a href="${o.manualLink}" target="_blank" style="color:#38bdf8">Open Manual</a></div>` : ''}
+        </div>
+
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <a href="${o.testingLink || '#'}" target="_blank" class="btn btn-primary btn-sm">Open App Link</a>
           <button class="btn btn-outline btn-sm" onclick="viewFullGuide('${o._key}')">1-10 Guide</button>
