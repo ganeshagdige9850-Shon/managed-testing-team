@@ -380,7 +380,7 @@ function checkUserRoles(email) {
   const btnStaff = document.getElementById('btnOpenStaffDash');
 
   btnAdmin.style.display = isMasterAdmin ? 'inline-flex' : 'none';
-  if (isMasterAdmin) roleGate.style.display = 'flex')
+    if (isMasterAdmin) roleGate.style.display = 'flex';
     if (isMasterAdmin) loadAdminOrders(false);
     
   const key = emailToKey(email);
