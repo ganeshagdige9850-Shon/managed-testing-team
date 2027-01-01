@@ -109,13 +109,12 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
       </div>
     </div>
   </div>
-  <div class="card" style="border-color:var(--suc)">
-    <div class="card-title">
-      <span>Community Testing Tasks</span>
-      <span class="status-pill">Open for Group</span>
+    <div class="card" style="border-color:var(--suc);display:flex;justify-content:space-between;align-items:center;padding:12px 16px">
+    <div>
+      <strong style="font-size:14px;color:var(--suc)">Community Testing Tasks</strong>
+      <div style="font-size:11px;color:var(--mut)">Help test admin-approved group apps</div>
     </div>
-    <p style="font-size:12px;color:var(--mut);margin-bottom:8px">Joined our Google Group? Help test these admin-approved apps below:</p>
-    <div id="publicCommunityTasks"><p style="color:var(--mut);font-size:12px">Loading open tasks...</p></div>
+    <button class="btn btn-success btn-sm" onclick="openCommunityTab()">Open Tasks</button>
   </div>
   
   <div class="card">
@@ -394,9 +393,8 @@ function switchTab(id) {
   } else {
     bNav.style.display = 'none';
   }
-  if (id === 'viewHome' && currentUser) loadClientApps(false);
-}
-
+    if (id === 'viewHome' && currentUser) { loadClientApps(false); loadPublicCommunityTasks(); }
+    
 function backToMainGate() { switchTab('viewHome'); }
 
 function openStaffPortalDirect() {
