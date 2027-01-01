@@ -315,7 +315,10 @@ function initFirebaseMain() {
   firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
   db = firebase.database();
-
+  auth.getRedirectResult().catch(err => {
+    if (err && err.code) alert("Login Notice: " + err.message);
+  });
+  
   auth.onAuthStateChanged(user => {
     currentUser = user;
     if (user) {
@@ -339,13 +342,7 @@ function signInWithGoogle() {
   if (!auth) return alert("App is still loading, please wait 2 seconds.");
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  auth.signInWithPopup(provider).catch(e => {
-    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
-      auth.signInWithRedirect(provider);
-    } else if (e.code !== 'auth/cancelled-popup-request') {
-      alert("Login Error (" + e.code + "): " + e.message);
-    }
-  });
+  auth.signInWithRedirect(provider);
 }
 
 function fullLogoutAndClear() {
