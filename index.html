@@ -142,6 +142,8 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
 <div id="viewPacks" class="view">
   <div class="card">
     <div class="card-title">QA Testing Plans</div>
+        <div id="freeBetaBanner" style="display:none;background:rgba(16,185,129,0.15);border:1px solid var(--suc);color:#a7f3d0;padding:10px;border-radius:10px;font-size:12px;text-align:center;margin-bottom:12px">🎉 <strong>15-Day Free Launch Offer ($0):</strong> Submit your app for 14-day closed testing completely FREE!</div>
+        
     <div class="pkg-card"><div><h3>Starter QA</h3><p style="font-size:12px;color:var(--mut)">15 Testers &bull; 14 Days</p></div><button class="btn btn-primary btn-sm" onclick="selectPackage(15,14,12,'starter_qa')">Select ($12)</button></div>
     <div class="pkg-card popular"><div><h3 style="color:var(--pri)">Pro QA</h3><p style="font-size:12px;color:var(--mut)">20 Testers &bull; 14 Days</p></div><button class="btn btn-primary btn-sm" onclick="selectPackage(20,14,16,'pro_qa')">Select ($16)</button></div>
     <div class="pkg-card"><div><h3>Extended QA</h3><p style="font-size:12px;color:var(--mut)">20 Testers &bull; 16 Days</p></div><button class="btn btn-primary btn-sm" onclick="selectPackage(20,16,18,'extended_qa')">Select ($18)</button></div>
@@ -334,6 +336,8 @@ function initFirebaseMain() {
       loadPortalLinks();
       checkUserRoles(email);
       switchTab('viewHome');
+            updatePriceBanner(15, 14, 12);
+            
             document.getElementById('viewAuth').style.display = 'none';
       document.getElementById('viewHome').style.display = 'block';
       
@@ -524,10 +528,27 @@ function recalcCustomPrice() {
   updatePriceBanner(t, d, price);
 }
 
-function updatePriceBanner(t, d, p) {
-  document.getElementById('priceDisplayBanner').innerHTML = `Estimated Plan: $${p} USD (${t} Testers &times; ${d} Days) &bull; Google Play Billing`;
-  document.getElementById('btnPaySubmit').innerText = `Book QA Plan & Pay ($${p})`;
+function isFreeLaunchActive() {
+  return Date.now() < new Date('2027-01-16T00:00:00+05:30').getTime();
 }
+
+function updatePriceBanner(t, d, p) {
+  const freeMode = isFreeLaunchActive();
+  const fBanner = document.getElementById('freeBetaBanner');
+  if (fBanner) fBanner.style.display = freeMode ? 'block' : 'none';
+  document.querySelectorAll('#viewPacks .pkg-card button').forEach((btn, idx) => {
+    const prices =;
+    btn.innerText = freeMode ? 'Select (FREE - $0)' : `Select ($${prices[idx] || p})`;
+  });
+  if (freeMode) {
+    document.getElementById('priceDisplayBanner').innerHTML = `🎉 <strong>15-Day Free Launch Offer ($0)</strong> (${t} Testers &times; ${d} Days) &bull; No Payment Required`;
+    document.getElementById('btnPaySubmit').innerText = 'Submit App for FREE ($0)';
+  } else {
+    document.getElementById('priceDisplayBanner').innerHTML = `Estimated Plan: $${p} USD (${t} Testers &times; ${d} Days) &bull; Google Play Billing`;
+    document.getElementById('btnPaySubmit').innerText = `Book QA Plan & Pay ($${p})`;
+  }
+}
+
 
 function submitAppOrder() {
   if (!currentUser) return alert("Please sign in first!");
@@ -561,17 +582,24 @@ function submitAppOrder() {
     buttonFlow: document.getElementById('optButtonFlow').value.trim() || "Standard flow",
     videoLink: safeUrl(document.getElementById('optVideoLink').value),
     manualLink: safeUrl(document.getElementById('optManualLink').value),
-    isPaid: false,
-    status: "Pending Payment",
+        isPaid: false,
+    status: isFreeLaunchActive() ? "Active QA Testing in Progress" : "Pending Payment",
+    isFreeBeta: isFreeLaunchActive(),
     receivedAt: nowStr,
     createdAtMs: Date.now()
   };
 
   db.ref("orders/" + orderId).set(orderData).then(() => {
     switchTab('viewHome');
-    triggerPlayBilling(selectedSku, orderId);
+    if (isFreeLaunchActive()) {
+      alert("🎉 Project Submitted for FREE! Our QA team has activated your 14-day testing.");
+      loadClientApps(false);
+    } else {
+      triggerPlayBilling(selectedSku, orderId);
+    }
   }).catch(e => alert("Error saving order: " + e.message));
 }
+
 
 function uploadOrderPhoto(orderId, basePath, senderRole, input) {
   const file = input.files[0];
