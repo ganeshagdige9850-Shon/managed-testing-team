@@ -181,6 +181,8 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
 <div id="viewStaffDash" class="view">
   <div class="card">
     <div class="card-title"><span id="staffWelcomeTitle">Staff Tasks</span><button class="btn btn-outline btn-sm" onclick="backToMainGate()">&larr; Back</button></div>
+        <div id="staffSummaryBox" style="background:var(--inp);border:1px solid var(--pri);border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px;text-align:center;color:#e2e8f0">Loading summary...</div>
+        
     <div id="staffTasksList"></div>
   </div>
 </div>
@@ -881,20 +883,34 @@ async function loadStaffTasks(notify) {
 
   const all = await fetchAllMergedOrders();
   cachedOrders = {};
-  const tasks = [];
+    const tasks = [];
+  let totalAssigned = 0, completedCount = 0, pendingTodayCount = 0;
+  const today = new Date().toISOString().slice(0, 10);
+
   all.forEach(o => {
     cachedOrders[o._key] = o;
-    if (o.assignedStaffList && o.assignedStaffList[currentStaff.key] && o.status !== 'Completed') {
-      tasks.push(o);
+    if (o.assignedStaffList && o.assignedStaffList[currentStaff.key]) {
+      totalAssigned++;
+      if (o.status === 'Completed') {
+        completedCount++;
+      } else {
+        tasks.push(o);
+        const doneToday = (o.dailyLogs && o.dailyLogs[currentStaff.key] && o.dailyLogs[currentStaff.key][today]);
+        if (!doneToday) pendingTodayCount++;
+      }
     }
   });
+
+  const sBox = document.getElementById('staffSummaryBox');
+  if (sBox) {
+    sBox.innerHTML = `📊 <strong>एकूण काम:</strong> ${totalAssigned} &nbsp;|&nbsp; 🚀 <strong>सध्या चालू:</strong> ${tasks.length} &nbsp;|&nbsp; ⏳ <strong>आजचे बाकी:</strong> <span style="color:var(--war);font-weight:700">${pendingTodayCount}</span> &nbsp;|&nbsp; ✅ <strong>पूर्ण:</strong> ${completedCount}`;
+  }
 
   if (tasks.length === 0) {
     box.innerHTML = `<p style="color:var(--mut);font-size:13px;text-align:center;padding:15px 0">No active tasks assigned yet.</p>`;
     return;
   }
 
-  const today = new Date().toISOString().slice(0, 10);
   box.innerHTML = tasks.map(o => {
     const logs = (o.dailyLogs && o.dailyLogs[currentStaff.key]) ? Object.keys(o.dailyLogs[currentStaff.key]).length : 0;
     const doneToday = (o.dailyLogs && o.dailyLogs[currentStaff.key] && o.dailyLogs[currentStaff.key][today]);
