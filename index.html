@@ -809,40 +809,6 @@ function openCommunityTab() {
   switchTab('viewCommunityDash');
   loadPublicCommunityTasks();
 }
-function openCommunityTab() {
-  switchTab('viewCommunityDash');
-  loadPublicCommunityTasks();
-}
-
-function togglePublicShare(id, path, state) {
-  db.ref(path + "/" + id).update({ isPublicShared: state }).then(() => {
-    alert(state ? "Published to Group Members!" : "Hidden from Group!");
-    loadAdminOrders(false);
-  });
-}
-
-function publishCustomGroupLink() {
-  const title = document.getElementById('pubCustomTitle').value.trim();
-  const url = safeUrl(document.getElementById('pubCustomUrl').value);
-  if (!title || !url) return alert("Enter App Name and Testing Link!");
-  const id = "GRP_" + Date.now();
-  db.ref("orders/" + id).set({
-    orderId: id,
-    appName: title,
-    testingLink: url,
-    testersCount: 15,
-    daysCount: 14,
-    isPublicShared: true,
-    status: "Community Open",
-    clientEmail: "Admin Published",
-    receivedAt: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
-  }).then(() => {
-    document.getElementById('pubCustomTitle').value = "";
-    document.getElementById('pubCustomUrl').value = "";
-    alert("Link published to Community Tasks!");
-    loadAdminOrders(false);
-  });
-}
 
 function togglePublicShare(id, path, state) {
   db.ref(path + "/" + id).update({ isPublicShared: state }).then(() => {
