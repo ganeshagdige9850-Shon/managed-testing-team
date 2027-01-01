@@ -392,8 +392,15 @@ function checkUserRoles(email) {
 }
 
 function switchTab(id) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.view').forEach(v => {
+    v.classList.remove('active');
+    v.style.display = 'none';
+  });
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.add('active');
+    target.style.display = 'block';
+  }
   const bNav = document.getElementById('bottomNav');
   if (['viewHome', 'viewPacks', 'viewAddApp'].includes(id)) {
     bNav.style.display = 'flex';
@@ -403,8 +410,12 @@ function switchTab(id) {
   } else {
     bNav.style.display = 'none';
   }
-    if (id === 'viewHome' && currentUser) { loadClientApps(false); loadPublicCommunityTasks(); }
-    
+  if (id === 'viewHome' && currentUser) {
+    loadClientApps(false);
+    loadPublicCommunityTasks();
+  }
+}
+   
 function backToMainGate() { switchTab('viewHome'); }
 
 function openStaffPortalDirect() {
