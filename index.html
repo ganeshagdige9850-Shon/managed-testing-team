@@ -537,8 +537,8 @@ function updatePriceBanner(t, d, p) {
   const fBanner = document.getElementById('freeBetaBanner');
   if (fBanner) fBanner.style.display = freeMode ? 'block' : 'none';
   document.querySelectorAll('#viewPacks .pkg-card button').forEach((btn, idx) => {
-    const prices =;
-    btn.innerText = freeMode ? 'Select (FREE - $0)' : `Select ($${prices[idx] || p})`;
+        const prices = Array(12, 16, 18);     
+   btn.innerText = freeMode ? 'Select (FREE - $0)' : `Select ($${prices[idx] || p})`;
   });
   if (freeMode) {
     document.getElementById('priceDisplayBanner').innerHTML = `🎉 <strong>15-Day Free Launch Offer ($0)</strong> (${t} Testers &times; ${d} Days) &bull; No Payment Required`;
