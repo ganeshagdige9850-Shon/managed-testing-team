@@ -242,11 +242,18 @@ input:focus,textarea:focus{border-color:var(--pri)}textarea{resize:vertical;min-
 
 <div id="guideModal" class="modal-overlay"><div class="modal-content"><h3 id="gmTitle">Complete Project Guide (1-10)</h3><div id="gmBody" style="margin:12px 0;font-size:12.5px;color:#e2e8f0"></div><button class="btn btn-primary" onclick="document.getElementById('guideModal').style.display='none'">Close Guide</button></div></div>
 <div id="privacyModal" class="modal-overlay"><div class="modal-content"><h3>Privacy Policy &amp; QA Service Terms</h3><p>Operated by <strong>Managed Testing Team</strong> (<code>com.ganesh.managedtesting</code>). Contact: <strong>managedtesting.team@gmail.com</strong>.</p><p style="margin-top:8px">Strictly No-Refund Policy applies once QA testing begins. Users can delete their account anytime from the home screen.</p><button class="btn btn-primary" onclick="document.getElementById('privacyModal').style.display='none'">Close</button></div></div>
+<div id="appAlertModal" class="modal-overlay" style="z-index:2000"><div class="modal-content" style="max-width:400px;text-align:center"><h3 style="color:var(--pri);margin-bottom:8px">Managed Testing Team</h3><p id="appAlertMsg" style="font-size:13px;line-height:1.5;margin-bottom:14px;white-space:pre-line"></p><button class="btn btn-primary" onclick="document.getElementById('appAlertModal').style.display='none'">OK</button></div></div>
 
 <nav id="bottomNav" class="bottom-nav">
   <button class="nav-item active" onclick="switchTab('viewHome')"><span class="nav-icon">&#127968;</span>Home</button>
   <button class="nav-item" onclick="switchTab('viewPacks')"><span class="nav-icon">&#128230;</span>Plans</button>
 <script>
+ window.alert = function(msg) {
+  const m = document.getElementById('appAlertModal');
+  const t = document.getElementById('appAlertMsg');
+  if (m && t) { t.innerText = msg; m.style.display = 'flex'; }
+};
+
 const _h = "https://";
 const _g = "google.com";
 const _fbBase = _h + ["www.gstatic", ".com/firebasejs/9.23.0/firebase-"].join("");
