@@ -816,7 +816,7 @@ async function loadAdminOrders(notify) {
         <div style="font-size:9px;color:var(--mut)">${p.by}</div>
       </div>
     `).join('') : '';
-
+      const admLink = inspectPlayLink(o.testingLink);     
     return `
     <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -824,7 +824,10 @@ async function loadAdminOrders(notify) {
         <span class="status-pill">${o.status || 'Pending'} ${o.isPaid ? '(PAID)' : ''}</span>
       </div>
       <p style="font-size:11px;color:var(--mut);margin-top:4px">Client: ${o.clientEmail || ''} &bull; ${o.receivedAt || ''}</p>
-      <p style="font-size:11px;color:#93c5fd"><a href="${o.testingLink || '#'}" target="_blank" style="color:var(--pri)">Open App / Web Link</a></p>
+              ${admLink.valid
+          ? `<p style="font-size:11px;color:#93c5fd;margin-top:4px">✅ Valid Play Link (<code>${admLink.pkg}</code>) &bull; <a href="https://google.com{admLink.pkg}" target="_blank" style="color:#38bdf8;font-weight:700">🔍 Verify on Official Play Store</a></p>`
+          : `<div style="background:rgba(239,68,68,0.2);border:1px solid var(--dan);color:#fca5a5;padding:8px;border-radius:8px;font-size:11px;margin-top:6px">🚨 <strong>FRAUD / FAKE LINK DETECTED!</strong> Not an official Play Store link (<code>${o.testingLink || 'Empty'}</code>). Do NOT download or assign to staff!</div>`}
+
       ${o.staffFeedback ? `<div class="staff-reply-box"><strong>Staff Report:</strong> ${o.staffFeedback}</div>` : ''}
       <div style="margin-top:8px;padding:6px;background:rgba(0,0,0,0.2);border-radius:6px">
         <div style="font-size:11px;color:#93c5fd;margin-bottom:4px">📷 Screenshots (${o.screenshots ? Object.keys(o.screenshots).length : 0}):</div>
@@ -836,7 +839,7 @@ async function loadAdminOrders(notify) {
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
         <button class="btn btn-outline btn-sm" onclick="viewFullGuide('${o._key}')">1-10 Guide</button>
-        <button class="btn btn-success btn-sm" onclick="markOrderActive('${o._key}', '${o._path}')">Start QA</button>
+                <button class="btn btn-success btn-sm" onclick="markOrderActive('${o._key}', '${o._path}')">${o.isPaid ? '✅ Paid & Active' : '💰 Confirm Payment & Start QA'}</button>               
         <button class="btn btn-primary btn-sm" onclick="markOrderDone('${o._key}', '${o._path}')">Complete</button>
         <button class="btn btn-danger btn-sm" onclick="deleteOrderRecord('${o._key}', '${o._path}')">Delete</button>
             <button class="btn ${o.isPublicShared ? 'btn-warning' : 'btn-outline'} btn-sm" onclick="togglePublicShare('${o._key}', '${o._path}', ${!o.isPublicShared})">${o.isPublicShared ? '🔒 Hide from Group' : '📢 Publish to Group'}</button>        
@@ -959,9 +962,16 @@ async function loadStaffTasks(notify) {
     box.innerHTML = `<p style="color:var(--mut);font-size:13px;text-align:center;padding:15px 0">No active tasks assigned yet.</p>`;
     return;
   }
+function inspectPlayLink(rawUrl) {
+  const u = (rawUrl || '').trim();
+  const m = u.match(/^https:\/\/play\.google\.com\/(?:store\/apps\/details\?id=|apps\/testing\/)([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+)/);
+  if (!m) return { valid: false, pkg: '', safeUrl: '' };
+  return { valid: true, pkg: m[1], safeUrl: u };
+}
 
   box.innerHTML = tasks.map(o => {
-    const logs = (o.dailyLogs && o.dailyLogs[currentStaff.key]) ? Object.keys(o.dailyLogs[currentStaff.key]).length : 0;
+      const linkInfo = inspectPlayLink(o.testingLink);   
+   const logs = (o.dailyLogs && o.dailyLogs[currentStaff.key]) ? Object.keys(o.dailyLogs[currentStaff.key]).length : 0;
     const doneToday = (o.dailyLogs && o.dailyLogs[currentStaff.key] && o.dailyLogs[currentStaff.key][today]);
     return `
       <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
@@ -982,7 +992,10 @@ async function loadStaffTasks(notify) {
         </div>
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-          <a href="${o.testingLink || '#'}" target="_blank" class="btn btn-primary btn-sm">Open App Link</a>
+                  ${linkInfo.valid
+          ? `<a href="${linkInfo.safeUrl}" target="_blank" class="btn btn-primary btn-sm">Open App Link</a>`
+          : `<span style="background:rgba(239,68,68,0.2);border:1px solid var(--dan);color:#fca5a5;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:700">⛔ BLOCKED: Unverified / Fraud Link</span>`}
+          
           <button class="btn btn-outline btn-sm" onclick="viewFullGuide('${o._key}')">1-10 Guide</button>
           <button class="btn ${doneToday ? 'btn-outline' : 'btn-success'} btn-sm" onclick="staffDailyCheckin('${o._key}', '${o._path}')">${doneToday ? 'Checked-In Today' : 'Daily Check-In'}</button>
         </div>
