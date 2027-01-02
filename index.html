@@ -35,7 +35,6 @@
 }
 </script>
 
-
 <link rel="manifest" href="/mtt_manifest.json">
 <meta name="theme-color" content="#0f172a">
 <link rel="apple-touch-icon" href="/launchericon-192x192.png">
@@ -706,7 +705,7 @@ async function loadClientApps(notify) {
   if (items.length === 0) {
     list.innerHTML = `<p style="color:var(--mut);font-size:13px;text-align:center;padding:15px 0">No projects submitted yet.</p>`;
     return;
-  }
+ट }
   items.reverse();
   list.innerHTML = items.map(o => {
     const photosHtml = o.screenshots ? Object.values(o.screenshots).map(p => `
@@ -1101,6 +1100,7 @@ async function deleteMyAccountData() {
     alert("Error deleting account: " + e.message);
   }
  }
+ updatePriceBanner(15, 14, 12);
 </script>
 </body>
 </html>
