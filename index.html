@@ -816,7 +816,10 @@ async function loadAdminOrders(notify) {
         <div style="font-size:9px;color:var(--mut)">${p.by}</div>
       </div>
     `).join('') : '';
-      const admLink = inspectPlayLink(o.testingLink);     
+          const rawL = (o.testingLink || o.appUrl || o.url || '').trim();
+    const mPlay = rawL.match(/^https:\/\/play\.google\.com\/(?:store\/apps\/details\?id=|apps\/testing\/)([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+)/);
+    const admLink = mPlay ? { valid: true, pkg: mPlay[1] } : { valid: false, pkg: '' };
+    
     return `
     <div class="card" style="background:var(--inp);margin-bottom:10px;padding:12px">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -824,9 +827,9 @@ async function loadAdminOrders(notify) {
         <span class="status-pill">${o.status || 'Pending'} ${o.isPaid ? '(PAID)' : ''}</span>
       </div>
       <p style="font-size:11px;color:var(--mut);margin-top:4px">Client: ${o.clientEmail || ''} &bull; ${o.receivedAt || ''}</p>
-                     ${admLink.valid
-          ? `<p style="font-size:11px;color:#93c5fd;margin-top:4px">✅ Valid Play Link (<code>${admLink.pkg}</code>) &bull; <a href="https://google.com{admLink.pkg}" target="_blank" style="color:#38bdf8;font-weight:700">🔍 Verify on Official Play Store</a></p>`
-          : `<div style="background:rgba(239,68,68,0.2);border:1px solid var(--dan);color:#fca5a5;padding:8px;border-radius:8px;font-size:11px;margin-top:6px">🚨 <strong>FRAUD / FAKE LINK DETECTED!</strong> Not an official Play Store link (<code>${o.testingLink || 'Empty'}</code>). Do NOT download or assign to staff!</div>`}
+                 ${admLink.valid
+          ? '<p style="font-size:11px;color:#93c5fd;margin-top:4px">✅ Valid Play Link (<code>' + admLink.pkg + '</code>) &bull; <a href="https://play.google.com/store/apps/details?id=' + admLink.pkg + '" target="_blank" style="color:#38bdf8;font-weight:700">🔍 Verify on Official Play Store</a></p>'
+          : '<div style="background:rgba(239,68,68,0.2);border:1px solid var(--dan);color:#fca5a5;padding:8px;border-radius:8px;font-size:11px;margin-top:6px">🚨 <strong>FRAUD / FAKE LINK DETECTED!</strong> Not an official Play Store link (<code>' + (rawL || 'Empty') + '</code>). Do NOT download or assign to staff!</div>'}
 
       ${o.staffFeedback ? `<div class="staff-reply-box"><strong>Staff Report:</strong> ${o.staffFeedback}</div>` : ''}
       <div style="margin-top:8px;padding:6px;background:rgba(0,0,0,0.2);border-radius:6px">
